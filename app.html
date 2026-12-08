@@ -328,6 +328,45 @@
   }
   .quick-btn:hover { border-color: var(--navy); color: var(--text); }
 
+  /* 원클릭 금리 버튼 (5대 시중은행 기준 금리) */
+  .rate-field { margin-top: 8px; }
+  .rate-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .rate-btn {
+    flex: 1 1 0;
+    min-width: 92px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .rate-btn:hover { border-color: var(--navy); color: var(--text); }
+  .rate-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    .rate-btn.active { color: #0b111b; }
+  }
+  .rate-note {
+    margin: 6px 0 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1093,7 +1132,7 @@
         <div>
           <div class="field-label"><span>예상 대출금리</span></div>
           <div class="input-wrap">
-            <input type="number" id="baseRate" value="4.2" min="2.0" max="10.0" step="0.1">
+            <input type="number" id="baseRate" value="5.1" min="2.0" max="10.0" step="0.1">
             <span class="input-unit">%</span>
           </div>
         </div>
@@ -1104,6 +1143,11 @@
             <span class="input-unit">년</span>
           </div>
         </div>
+      </div>
+
+      <div class="rate-field">
+        <div class="rate-quick" id="baseRateQuick"></div>
+        <p class="rate-note" id="baseRateNote">2026.12.08 기준 5대 은행 평균 금리 반영</p>
       </div>
 
       <div class="two-col field">
@@ -1136,7 +1180,7 @@
       <div class="hero-sub">
         <span>실제 가능 비율 <strong id="actualLtv" class="mono">48.6%</strong></span>
         <span>·</span>
-        <span>적용 금리 <strong id="appliedRateText" class="mono">4.2% (+스트레스 0.9%p)</strong></span>
+        <span>적용 금리 <strong id="appliedRateText" class="mono">5.1% (+스트레스 0.9%p)</strong></span>
       </div>
 
       <div class="hero-metrics">
@@ -1162,7 +1206,7 @@
       <h2 class="card-title">상담사 핵심 체크리스트</h2>
       <div class="notice-list" id="checklist"></div>
       <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote">2026년 12월 금융위원회·은행연합회 기준 참고용 시뮬레이션입니다.</p>
+      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.08 5대 은행 금리 기준 참고용 시뮬레이션입니다.</p>
     </section>
   </div>
 </div>
@@ -1249,7 +1293,7 @@
         <div>
           <div class="field-label"><span>예상 전세금리</span></div>
           <div class="input-wrap">
-            <input type="number" id="jRate" value="3.8" min="1.5" max="9.0" step="0.1">
+            <input type="number" id="jRate" value="4.8" min="1.5" max="9.0" step="0.1">
             <span class="input-unit">%</span>
           </div>
         </div>
@@ -1260,6 +1304,11 @@
             <span class="input-unit">만 원</span>
           </div>
         </div>
+      </div>
+
+      <div class="rate-field">
+        <div class="rate-quick" id="jeonseRateQuick"></div>
+        <p class="rate-note" id="jeonseRateNote">2026.12.08 기준 5대 은행 전세대출 평균 금리 반영</p>
       </div>
 
       <div class="field" style="margin-top:16px">
@@ -1463,6 +1512,21 @@
 (function() {
   const STORAGE_KEY = "loan_counselor_state_v2";
 
+  // ===== 이번 주 기준 금리 (5대 시중은행 · 매주 갱신) =====
+  // 주담대 평균: 은행연합회 가계대출금리 비교공시, 5대 은행(KB국민·신한·하나·우리·NH농협)
+  //              2026.10월 취급분 신규취급액 평균 5.116% (2026.12.04 보도 기준)
+  // 주담대 최저: 금융감독원 금융상품통합비교공시 2026.11 공시 최저 4.22%(우리은행)
+  // 주담대 보수적: 같은 시점 5대 은행 고정형 상단 6.26% · 변동형 상단 6.51%
+  // 전세 평균: 5대 은행 전세자금대출(변동·만기일시) 취급 평균 4.7~5.0%
+  // 전세 최저: 공시 최저 3.65%(NH농협) / 보수적: 5대 은행 최고 6.35~6.54%
+  const RATE_BASIS = {
+    asOf: "2026-12-08",
+    label: "2026.12.08",
+    banks: "KB국민 · 신한 · 하나 · 우리 · NH농협",
+    mortgage: { low: 4.2, avg: 5.1, high: 6.3 },
+    jeonse:   { low: 3.7, avg: 4.8, high: 5.8 }
+  };
+
   const state = {
     activeTab: "mortgage",
     // Mortgage
@@ -1471,7 +1535,7 @@
     housePrice: 100000,
     annualIncome: 8000,
     rateType: "periodic",
-    baseRate: 4.2,
+    baseRate: 5.1,
     loanYears: 30,
     creditDebt: 0,
     otherDebt: 0,
@@ -1481,19 +1545,29 @@
     jDeposit: 50000,
     jGuarantor: "HF",
     jIncome: 7000,
-    jRate: 3.8,
+    jRate: 4.8,
     jExistingAnnual: 0,
     jCredit: "tier5",
     // Call guide checks
     callChecks: {},
     // Global
-    year2027: false
+    year2027: false,
+    rateVer: RATE_BASIS.asOf
   };
 
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("loan_counselor_state_v1");
-      if (saved) Object.assign(state, JSON.parse(saved));
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      Object.assign(state, parsed);
+      // 예전 버전에서 손대지 않고 그대로 남아 있던 기본 금리(4.2 / 3.8)만
+      // 이번 주 평균 금리로 옮겨 준다. 직접 고쳐 저장한 금리는 건드리지 않는다.
+      if (!parsed.rateVer) {
+        if (Math.abs(Number(parsed.baseRate) - 4.2) < 0.001) state.baseRate = RATE_BASIS.mortgage.avg;
+        if (Math.abs(Number(parsed.jRate) - 3.8) < 0.001) state.jRate = RATE_BASIS.jeonse.avg;
+        state.rateVer = RATE_BASIS.asOf;
+      }
     } catch (e) {}
   }
 
@@ -1726,7 +1800,7 @@
       }
     }
 
-    const r = (Number(state.jRate) || 3.8) / 100;
+    const r = (Number(state.jRate) || RATE_BASIS.jeonse.avg) / 100;
     const remainAnnual = Math.max(0, state.jIncome * 0.40 - state.jExistingAnnual);
 
     // 보증기관별 소득 심사 반영
@@ -1794,7 +1868,7 @@
     document.getElementById("jRatio").textContent = `${ratio}%`;
     document.getElementById("jGuaranteePct").textContent = isBlocked ? "-" : `${gPct}%`;
     document.getElementById("jOwnDeposit").textContent = fmtMan(Math.max(0, state.jDeposit - res.limit));
-    const monthlyInt = res.limit * ((Number(state.jRate) || 3.8) / 100) / 12;
+    const monthlyInt = res.limit * ((Number(state.jRate) || RATE_BASIS.jeonse.avg) / 100) / 12;
     document.getElementById("jMonthlyInterest").textContent = `${Math.round(monthlyInt).toLocaleString()}만 원`;
 
     const orgs = ["HF", "HUG", "SGI"];
@@ -1930,6 +2004,14 @@
     return state.year2027
       ? "2026.12 기준 · 2027.1 예정 규제 반영"
       : "2026.12 현행 기준 · 2027.1 규제 미반영";
+  }
+
+  function rateDisclaimerText() {
+    const types = selectedTypes();
+    const m = `주담대 연 ${RATE_BASIS.mortgage.avg.toFixed(1)}%`;
+    const j = `전세 연 ${RATE_BASIS.jeonse.avg.toFixed(1)}%`;
+    const which = types.length === 1 ? (types[0] === "jeonse" ? j : m) : `${m} · ${j}`;
+    return `※ 시중은행 평균 금리(${which}, ${RATE_BASIS.label} 기준) 기준 모의 계산이며, 실제 적용 금리는 개인 신용·우대조건·은행에 따라 달라질 수 있습니다.`;
   }
 
   function mortgageRows() {
@@ -2082,7 +2164,7 @@
         </div>
         ${seal}
       </div>
-      <p class="rep-disclaimer">※ 본 결과지는 참고용 예상 한도이며, 실제 대출 가능 여부·한도·금리는 금융기관 심사 기준에 따라 달라질 수 있습니다.</p>
+      <p class="rep-disclaimer">${rateDisclaimerText()}<br>※ 본 결과지는 참고용 예상 한도이며, 실제 대출 가능 여부·한도·금리는 금융기관 심사 기준에 따라 달라질 수 있습니다.</p>
     `;
 
     const area = document.getElementById("copyFallbackArea");
@@ -2148,6 +2230,7 @@
       .join(" · ");
     lines.push("");
     if (adv) lines.push(`상담: ${adv}`);
+    lines.push(rateDisclaimerText());
     lines.push("※ 본 결과지는 참고용 예상 한도이며, 실제 대출 가능 여부·한도·금리는 금융기관 심사 기준에 따라 달라질 수 있습니다.");
     return lines.join("\n");
   }
@@ -2242,6 +2325,7 @@ ${paperHtml}
       document.getElementById(id).value = state[id];
     });
     document.getElementById("toggle2027").checked = !!state.year2027;
+    syncRateButtons();
 
     if (state.activeTab === "report") renderReport();
   }
@@ -2278,6 +2362,7 @@ ${paperHtml}
   ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual"].forEach(id => {
     document.getElementById(id).addEventListener("input", e => {
       state[id] = Number(e.target.value) || 0;
+      syncRateButtons();
       saveState();
       recomputeAll();
     });
@@ -2291,6 +2376,55 @@ ${paperHtml}
       saveState();
       recomputeAll();
     });
+  });
+
+  // ===== 원클릭 금리 버튼 (우대 / 평균 / 보수적) =====
+  const RATE_PRESETS = [
+    { input: "baseRate", kind: "mortgage", box: "baseRateQuick", note: "baseRateNote" },
+    { input: "jRate", kind: "jeonse", box: "jeonseRateQuick", note: "jeonseRateNote" }
+  ];
+
+  function buildRateButtons() {
+    RATE_PRESETS.forEach(p => {
+      const box = document.getElementById(p.box);
+      if (!box) return;
+      const r = RATE_BASIS[p.kind];
+      const items = [
+        { val: r.low, text: `우대(최저 ${r.low.toFixed(1)}%)` },
+        { val: r.avg, text: `평균(추천 ${r.avg.toFixed(1)}%)` },
+        { val: r.high, text: `보수적(${r.high.toFixed(1)}%)` }
+      ];
+      box.innerHTML = items.map(b =>
+        `<button type="button" class="rate-btn" data-rate-input="${p.input}" data-val="${b.val}">${b.text}</button>`
+      ).join("");
+      const note = document.getElementById(p.note);
+      const noteKind = p.kind === "jeonse" ? "전세대출 " : "";
+      if (note) note.textContent = `${RATE_BASIS.label} 기준 5대 은행 ${noteKind}평균 금리 반영`;
+    });
+    const foot = document.getElementById("basisFootnote");
+    if (foot) foot.textContent = `2026년 12월 금융위원회·은행연합회 규제 및 ${RATE_BASIS.label} 5대 은행 금리 기준 참고용 시뮬레이션입니다.`;
+  }
+
+  function syncRateButtons() {
+    RATE_PRESETS.forEach(p => {
+      const cur = Number(state[p.input]);
+      document.querySelectorAll(`#${p.box} .rate-btn`).forEach(b => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.val) - cur) < 0.001);
+      });
+    });
+  }
+
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".rate-btn");
+    if (!btn) return;
+    const input = btn.dataset.rateInput;
+    state[input] = Number(btn.dataset.val);
+    state.rateVer = RATE_BASIS.asOf;
+    const el = document.getElementById(input);
+    if (el) el.value = state[input];
+    syncRateButtons();
+    saveState();
+    recomputeAll();
   });
 
   document.getElementById("toggle2027").addEventListener("change", e => {
@@ -2524,6 +2658,7 @@ ${paperHtml}
   renderRegionLists();
   updateRegionSearch("");
   loadState();
+  buildRateButtons();
   loadReportOptions();
   syncReportInputs();
   renderCallGuide();
