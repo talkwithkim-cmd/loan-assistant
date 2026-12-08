@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>부동산 대출 상담사 | 주담대·전세대출 한도 계산기</title>
+<title>중개사 대출비서 | 주담대·전세대출 한도 계산기</title>
 <meta name="description" content="서울·경기 규제지역 판정부터 주택담보대출·전세자금대출 예상 한도까지 한 화면에서 계산합니다. 입력한 조건은 기기 브라우저에만 저장됩니다.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f253d">
@@ -673,7 +673,11 @@
     font-weight: 800;
     letter-spacing: -0.01em;
     color: #ffffff;
+    line-height: 1.32;
   }
+  .rep-title .rep-shop { color: #ffffff; }
+  .rep-title .rep-sep { color: #9fc4e6; font-weight: 600; }
+  .rep-title .rep-rest { color: #cfe0f0; font-weight: 600; }
   .rep-meta {
     margin-top: 6px;
     display: flex;
@@ -980,9 +984,9 @@
 <header>
   <div class="header-inner">
     <div>
-      <div class="brand-tag">🏦 은행 여신상담 데스크 · 2026.12 기준</div>
-      <h1>부동산 대출 상담사</h1>
-      <p class="header-sub">주택담보대출과 전세자금대출 규제를 한 번에 판정합니다</p>
+      <div class="brand-tag">🏦 공인중개사무소 전용 · 2026.12 기준</div>
+      <h1>중개사 대출비서</h1>
+      <p class="header-sub">손님의 주택담보대출·전세자금대출 한도를 10초에 정리합니다</p>
     </div>
     <div class="header-actions">
       <label class="mode-pill">
@@ -1146,7 +1150,7 @@
         </div>
       </div>
 
-      <button type="button" class="hero-report-btn" data-make-report="mortgage">📄 상담 요약 결과지 만들기</button>
+      <button type="button" class="hero-report-btn" data-make-report="mortgage">📄 대출 가능액 요약 만들기</button>
     </section>
 
     <section class="card">
@@ -1299,7 +1303,7 @@
         </div>
       </div>
 
-      <button type="button" class="hero-report-btn" data-make-report="jeonse">📄 상담 요약 결과지 만들기</button>
+      <button type="button" class="hero-report-btn" data-make-report="jeonse">📄 대출 가능액 요약 만들기</button>
     </section>
 
     <section class="card">
@@ -2041,12 +2045,15 @@
     const advHtml = advLines.length ? advLines.join("") : `<div class="rep-adv-empty">상담사 정보 미입력</div>`;
     const sealName = shop || manager;
     const seal = sealName ? `<div class="rep-seal">${esc(sealName.slice(0, 8))}</div>` : "";
+    const titleHtml = shop
+      ? `<span class="rep-shop">${esc(shop)}</span><span class="rep-sep"> · </span><span class="rep-rest">고객 맞춤 대출 가능액 요약</span>`
+      : `<span class="rep-shop">고객 맞춤 대출 가능액 요약</span>`;
 
     paper.innerHTML = `
       <div class="rep-head">
         <div>
           <div class="rep-eyebrow">LOAN CONSULTATION · SUMMARY</div>
-          <h2 class="rep-title">상담 요약 결과지</h2>
+          <h2 class="rep-title">${titleHtml}</h2>
           <div class="rep-meta">
             <span>${TYPE_LABEL[reportOpts.type]}</span>
             <span>·</span>
@@ -2088,7 +2095,8 @@
     const t = todayParts();
     const types = selectedTypes();
     const lines = [];
-    lines.push("■ 부동산 대출 상담 결과지");
+    const shopName = (advisor.shop || "").trim();
+    lines.push(shopName ? `■ ${shopName} · 고객 맞춤 대출 가능액 요약` : "■ 고객 맞춤 대출 가능액 요약");
     lines.push(`발급일 ${t.dot} · ${basisText()}`);
     if ((reportOpts.customer || "").trim()) lines.push(`고객명 ${reportOpts.customer.trim()}`);
     if ((reportOpts.memo || "").trim()) lines.push(`메모 ${reportOpts.memo.trim().replace(/\n/g, " / ")}`);
@@ -2167,7 +2175,7 @@
     const t = todayParts();
     const who = (reportOpts.customer || "").trim().replace(/[\\/:*?"<>|\s]/g, "");
     const kind = reportOpts.type === "both" ? "주담대-전세" : (reportOpts.type === "mortgage" ? "주담대" : "전세");
-    return `상담요약_${kind}_${t.dash}${who ? "_" + who : ""}.${ext}`;
+    return `대출가능액요약_${kind}_${t.dash}${who ? "_" + who : ""}.${ext}`;
   }
 
   function downloadFile(filename, content, mime) {
@@ -2192,7 +2200,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>상담 요약 결과지</title>
+<title>${(advisor.shop || "").trim() ? esc((advisor.shop || "").trim()) + " · " : ""}고객 맞춤 대출 가능액 요약</title>
 <style>${css}
   body { padding: 16px; background: #eef1f5; }
   .paper { max-width: 720px; margin: 0 auto; }
