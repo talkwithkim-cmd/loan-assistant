@@ -1,0 +1,36 @@
+{
+  "id": "/loan-assistant/",
+  "name": "중개사 대출비서",
+  "short_name": "대출비서",
+  "description": "손님의 주택담보대출·전세자금대출 한도를 10초에 정리하는 공인중개사무소 전용 대출 한도 계산기.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/loan-assistant/app.html",
+  "scope": "/loan-assistant/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0f253d",
+  "theme_color": "#0f253d",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

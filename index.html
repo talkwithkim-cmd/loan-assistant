@@ -18,6 +18,35 @@
 <meta property="og:description" content="손님이 묻는 대출 한도, 10초에 정리해 카톡으로. 🔥 얼리버드 월 9,900원 (초기 20곳 한정) · 7일+7일 무료 체험.">
 <meta property="og:type" content="website">
 
+<!-- ===== PWA: 홈 화면에 앱으로 추가 ===== -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0f253d">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="대출비서">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="대출비서">
+<script>
+  window.__pwaPromptEvent = null;
+  window.__pwaInstalled = false;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__pwaPromptEvent = e;
+    if (window.__pwaOnPrompt) window.__pwaOnPrompt(e);
+  });
+  window.addEventListener("appinstalled", function () {
+    window.__pwaInstalled = true;
+    if (window.__pwaOnInstalled) window.__pwaOnInstalled();
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
+
 <!-- ============================================================
   ★ 연락처를 바꾸실 때 (이 3가지만 하면 됩니다)
   1) 편집기에서 찾아바꾸기(Ctrl+H)로

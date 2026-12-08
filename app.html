@@ -15,6 +15,35 @@
 <meta name="description" content="서울·경기 규제지역 판정부터 주택담보대출·전세자금대출 예상 한도까지 한 화면에서 계산합니다. 입력한 조건은 기기 브라우저에만 저장됩니다.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f253d">
+
+<!-- ===== PWA: 홈 화면에 앱으로 추가 ===== -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="대출비서">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="대출비서">
+<script>
+  /* 설치 프롬프트는 페이지 로드 직후 발생할 수 있어 head에서 먼저 잡아 둡니다. */
+  window.__pwaPromptEvent = null;
+  window.__pwaInstalled = false;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__pwaPromptEvent = e;
+    if (window.__pwaOnPrompt) window.__pwaOnPrompt(e);
+  });
+  window.addEventListener("appinstalled", function () {
+    window.__pwaInstalled = true;
+    if (window.__pwaOnInstalled) window.__pwaOnInstalled();
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
 <style>
   :root {
     --bg: #f3f5f8;
@@ -139,6 +168,157 @@
     white-space: nowrap;
   }
   .back-link:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  /* ---------- PWA 설치(홈 화면에 추가) ---------- */
+  .install-wrap {
+    max-width: 1080px;
+    margin: 12px auto 0;
+    padding: 0 14px;
+  }
+  @media (min-width: 820px) { .install-wrap { padding: 0 20px; } }
+  .install-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: linear-gradient(135deg, #0f253d 0%, #1d4470 100%);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 11px 38px 11px 11px;
+    box-shadow: 0 6px 20px rgba(15, 37, 61, 0.18);
+  }
+  .install-badge {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .install-text { flex: 1 1 auto; min-width: 0; }
+  .install-text strong { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .install-text span { display: block; margin-top: 2px; font-size: 11.5px; color: #b9cde2; line-height: 1.45; }
+  .install-btn {
+    flex: 0 0 auto;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    background: #2dd4bf;
+    color: #062b28;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .install-btn:active { transform: scale(0.97); }
+  .install-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(248,250,252,0.6);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .install-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  @media (max-width: 400px) {
+    .install-badge { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
+    .install-text strong { font-size: 12.5px; }
+    .install-text span { font-size: 11px; }
+    .install-btn { font-size: 12.5px; padding: 8px 13px; }
+  }
+
+  /* 설치 안내 시트 */
+  .pwa-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(9, 18, 30, 0.55);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .pwa-sheet-backdrop[hidden],
+  .install-wrap[hidden] { display: none !important; }
+  .pwa-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    animation: pwaSheetUp 0.18s ease-out;
+  }
+  @keyframes pwaSheetUp {
+    from { transform: translateY(16px); opacity: 0.6; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (min-width: 560px) {
+    .pwa-sheet-backdrop { align-items: center; padding: 24px; }
+    .pwa-sheet { border-radius: 18px; }
+  }
+  .pwa-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .pwa-sheet-head h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .pwa-sheet-head button {
+    flex: 0 0 auto;
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text-sub);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .pwa-steps { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .pwa-steps li { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.55; color: var(--text-sub); }
+  .pwa-steps li b { color: var(--text); font-weight: 700; }
+  .pwa-step-num {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy-soft);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+  .pwa-note {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .pwa-primary {
+    margin-top: 14px;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    background: #0f766e;
+    color: #ffffff;
+    cursor: pointer;
+  }
   .site-foot {
     max-width: 1080px;
     margin: 30px auto 0;
@@ -1053,6 +1233,19 @@
     <button type="button" class="tab-btn" data-tab="regions">📍 규제지역</button>
     <button type="button" class="tab-btn" data-tab="callguide">📞 전화상담</button>
     <button type="button" class="tab-btn" data-tab="report">📄 결과지</button>
+  </div>
+</div>
+
+<!-- 홈 화면에 추가(PWA) 안내 카드 -->
+<div class="install-wrap" id="installWrap" hidden>
+  <div class="install-card">
+    <div class="install-badge" aria-hidden="true">📲</div>
+    <div class="install-text">
+      <strong>대출비서를 홈 화면에 앱처럼 추가</strong>
+      <span>앱스토어 필요 없이, 아이콘만 눌러 바로 열립니다.</span>
+    </div>
+    <button type="button" class="install-btn" id="installBtn">설치</button>
+    <button type="button" class="install-close" id="installClose" aria-label="설치 안내 닫기">✕</button>
   </div>
 </div>
 
@@ -2673,6 +2866,171 @@ ${paperHtml}
   renderCallGuide();
   syncUI();
   recomputeAll();
+})();
+</script>
+
+<!-- 설치 안내 시트(수동 설치 방법) -->
+<div class="pwa-sheet-backdrop" id="pwaGuide" hidden>
+  <div class="pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+    <div class="pwa-sheet-head">
+      <h3 id="pwaGuideTitle">📲 홈 화면에 추가하는 방법</h3>
+      <button type="button" id="pwaGuideClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="pwaGuideBody"></div>
+    <button type="button" class="pwa-primary" id="pwaGuideOk">확인했습니다</button>
+  </div>
+</div>
+
+<script>
+/* ---------- PWA: 홈 화면에 추가 ---------- */
+(function () {
+  "use strict";
+  var wrap = document.getElementById("installWrap");
+  var btn = document.getElementById("installBtn");
+  var closeBtn = document.getElementById("installClose");
+  var sheet = document.getElementById("pwaGuide");
+  var sheetBody = document.getElementById("pwaGuideBody");
+  var sheetClose = document.getElementById("pwaGuideClose");
+  var sheetOk = document.getElementById("pwaGuideOk");
+  var DISMISS_KEY = "loan-assistant-install-dismissed-at";
+  var HIDE_DAYS = 14;
+
+  function track(name, params) {
+    try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
+  }
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
+      window.navigator.standalone === true;
+  }
+  function recentlyDismissed() {
+    try {
+      var at = parseInt(localStorage.getItem(DISMISS_KEY) || "0", 10);
+      return at > 0 && (Date.now() - at) < HIDE_DAYS * 864e5;
+    } catch (e) { return false; }
+  }
+  function showCard() {
+    if (!wrap || isStandalone() || window.__pwaInstalled) return;
+    if (!wrap.hidden) return;
+    wrap.hidden = false;
+    track("pwa_banner_view");
+  }
+  function hideCard() { if (wrap) wrap.hidden = true; }
+
+  function env() {
+    var ua = navigator.userAgent || "";
+    var iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return {
+      iOS: iOS,
+      android: /Android/.test(ua),
+      kakao: /KAKAOTALK/i.test(ua),
+      inApp: /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)
+    };
+  }
+
+  function steps(items) {
+    return '<ol class="pwa-steps">' + items.map(function (t, i) {
+      return '<li><span class="pwa-step-num">' + (i + 1) + '</span><span>' + t + '</span></li>';
+    }).join("") + '</ol>';
+  }
+
+  function guideHtml() {
+    var e = env();
+    if (e.kakao) {
+      return steps([
+        "지금은 <b>카톡 안의 브라우저</b>라서 홈 화면 추가가 안 됩니다.",
+        (e.iOS ? "오른쪽 아래·위 <b>⋯ 더보기</b> → <b>‘사파리로 열기’</b>" : "오른쪽 위 <b>⋯</b> → <b>‘다른 브라우저로 열기’</b> → <b>Chrome</b>") + "를 누릅니다.",
+        "사파리·크롬에서 이 화면을 연 뒤 다시 <b>[설치]</b>를 눌러 주세요."
+      ]) + '<div class="pwa-note">💡 링크 주소를 복사해 사파리·크롬 주소창에 붙여넣어도 됩니다.</div>';
+    }
+    if (e.iOS) {
+      return steps([
+        "화면 <b>아래(또는 위) 공유 버튼 □↑</b>을 누릅니다.",
+        "목록에서 <b>‘홈 화면에 추가’</b>를 선택합니다.",
+        "오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생깁니다."
+      ]) + '<div class="pwa-note">💡 아이폰은 <b>사파리</b>에서만 추가됩니다. 카톡·네이버 앱 안이라면 사파리로 먼저 열어 주세요.</div>';
+    }
+    if (e.android) {
+      return steps([
+        "브라우저 <b>오른쪽 위 ⋮ (또는 ≡)</b> 메뉴를 누릅니다.",
+        "<b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 선택합니다.",
+        "<b>‘설치’</b>를 누르면 홈 화면에 아이콘이 생깁니다."
+      ]) + '<div class="pwa-note">💡 <b>Chrome</b>·<b>삼성 인터넷</b>에서 열면 한 번에 설치됩니다. 카톡 안이라면 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</div>';
+    }
+    return steps([
+      "주소창 오른쪽의 <b>설치 아이콘</b>(모니터 ↓ 모양)을 누릅니다.",
+      "또는 브라우저 메뉴에서 <b>‘앱 설치’</b> / <b>‘홈 화면에 추가’</b>를 선택합니다.",
+      "<b>‘설치’</b>를 누르면 바탕화면·앱 목록에 아이콘이 생깁니다."
+    ]);
+  }
+
+  function openGuide() {
+    if (!sheet || !sheetBody) return;
+    sheetBody.innerHTML = guideHtml();
+    sheet.hidden = false;
+    document.body.style.overflow = "hidden";
+    track("pwa_install_guide");
+  }
+  function closeGuide() {
+    if (!sheet) return;
+    sheet.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function doInstall() {
+    track("pwa_install_click");
+    var p = window.__pwaPromptEvent;
+    if (p && typeof p.prompt === "function") {
+      window.__pwaPromptEvent = null;
+      try { p.prompt(); } catch (e) { openGuide(); return; }
+      var choice = p.userChoice;
+      if (choice && typeof choice.then === "function") {
+        choice.then(function (c) {
+          if (c && c.outcome === "accepted") {
+            hideCard();
+            track("pwa_install_accepted");
+          } else {
+            track("pwa_install_cancelled");
+          }
+        }).catch(function () {});
+      } else {
+        hideCard();
+      }
+      return;
+    }
+    openGuide();
+  }
+
+  if (btn) btn.addEventListener("click", doInstall);
+  if (closeBtn) closeBtn.addEventListener("click", function () {
+    hideCard();
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    track("pwa_banner_dismiss");
+  });
+  if (sheetClose) sheetClose.addEventListener("click", closeGuide);
+  if (sheetOk) sheetOk.addEventListener("click", closeGuide);
+  if (sheet) sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeGuide(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && sheet && !sheet.hidden) closeGuide(); });
+
+  // head 스크립트에서 잡아 둔 설치 프롬프트 연결
+  window.__pwaOnPrompt = function () { showCard(); };
+  window.__pwaOnInstalled = function () {
+    hideCard();
+    closeGuide();
+    try { localStorage.removeItem(DISMISS_KEY); } catch (e) {}
+  };
+
+  function init() {
+    if (!wrap) return;
+    if (isStandalone() || window.__pwaInstalled) { hideCard(); return; }
+    if (recentlyDismissed()) return;
+    showCard();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 </script>
 </body>
