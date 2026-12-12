@@ -1,0 +1,64 @@
+{
+  "schema": "loan-assistant-rates/1",
+  "updatedAt": "2026-12-08",
+  "label": "2026.12.08",
+  "banks": "KB국민 · 신한 · 하나 · 우리 · NH농협",
+  "rates": {
+    "mortgage": { "low": 4.2, "avg": 5.1, "high": 6.3 },
+    "jeonse": { "low": 3.7, "avg": 4.8, "high": 5.8 }
+  },
+  "regulation": {
+    "label": "2026년 12월",
+    "priceCap": {
+      "appliesTo": ["regulated", "metro"],
+      "tiers": [
+        { "priceMax": 150000, "cap": 60000 },
+        { "priceMax": 250000, "cap": 40000 },
+        { "priceMax": null, "cap": 20000 }
+      ]
+    },
+    "ltv": {
+      "regulated": { "first": 70, "none": 40, "one_sell": 40, "one_keep": 0, "multi": 0 },
+      "metro": { "first": 70, "none": 70, "one_sell": 70, "one_keep": 0, "multi": 0 },
+      "local": { "first": 80, "none": 70, "one_sell": 70, "one_keep": 60, "multi": 60 }
+    },
+    "stress": {
+      "capitalOrReg": 3.0,
+      "local": 0.75,
+      "local2027": 1.5,
+      "typeFactor": { "periodic": 0.3, "mixed": 0.6, "variable": 1.0 }
+    },
+    "regions": {
+      "designatedLabel": "2026.12",
+      "seoulSince": "2025.10.16 지정",
+      "seoul": [
+        "강남구", "강동구", "강북구", "강서구", "관악구", "광진구", "구로구", "금천구",
+        "노원구", "도봉구", "동대문구", "동작구", "마포구", "서대문구", "서초구", "성동구",
+        "성북구", "송파구", "양천구", "영등포구", "용산구", "은평구", "종로구", "중구", "중랑구"
+      ],
+      "gyeonggiNote": "주황색은 2026.7.1 추가 지정",
+      "gyeonggi": [
+        { "name": "과천시", "isNew": false },
+        { "name": "광명시", "isNew": false },
+        { "name": "성남시 분당구", "isNew": false },
+        { "name": "성남시 수정구", "isNew": false },
+        { "name": "성남시 중원구", "isNew": false },
+        { "name": "수원시 영통구", "isNew": false },
+        { "name": "수원시 장안구", "isNew": false },
+        { "name": "수원시 팔달구", "isNew": false },
+        { "name": "안양시 동안구", "isNew": false },
+        { "name": "용인시 수지구", "isNew": false },
+        { "name": "의왕시", "isNew": false },
+        { "name": "하남시", "isNew": false },
+        { "name": "화성시 동탄구", "isNew": true },
+        { "name": "용인시 기흥구", "isNew": true },
+        { "name": "구리시", "isNew": true }
+      ],
+      "metroNonReg": [
+        "인천", "남양주", "별내", "다산", "고양", "일산", "부천", "안산", "시흥", "파주",
+        "김포", "의정부", "양주", "포천", "광주", "이천", "여주", "안성", "오산", "평택",
+        "군포", "수원 권선", "성남", "안양 만안", "용인 처인", "화성"
+      ]
+    }
+  }
+}
