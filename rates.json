@@ -1,11 +1,11 @@
 {
   "schema": "loan-assistant-rates/1",
-  "updatedAt": "2026-12-08",
-  "label": "2026.12.08",
+  "updatedAt": "2026-12-14",
+  "label": "2026.12.14",
   "banks": "KB국민 · 신한 · 하나 · 우리 · NH농협",
   "rates": {
-    "mortgage": { "low": 4.2, "avg": 5.1, "high": 6.3 },
-    "jeonse": { "low": 3.7, "avg": 4.8, "high": 5.8 }
+    "mortgage": { "low": 4.3, "avg": 5.1, "high": 6.6 },
+    "jeonse": { "low": 3.7, "avg": 4.9, "high": 6.5 }
   },
   "regulation": {
     "label": "2026년 12월",
@@ -25,7 +25,7 @@
     "stress": {
       "capitalOrReg": 3.0,
       "local": 0.75,
-      "local2027": 1.5,
+      "local2027": 0.75,
       "typeFactor": { "periodic": 0.3, "mixed": 0.6, "variable": 1.0 }
     },
     "regions": {

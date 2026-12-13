@@ -1358,7 +1358,7 @@
 
       <div class="rate-field">
         <div class="rate-quick" id="baseRateQuick"></div>
-        <p class="rate-note" id="baseRateNote">2026.12.08 기준 5대 은행 평균 금리 반영</p>
+        <p class="rate-note" id="baseRateNote">2026.12.14 기준 5대 은행 평균 금리 반영</p>
       </div>
 
       <div class="two-col field">
@@ -1417,7 +1417,7 @@
       <h2 class="card-title">상담사 핵심 체크리스트</h2>
       <div class="notice-list" id="checklist"></div>
       <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.08 5대 은행 금리 기준 참고용 시뮬레이션입니다.</p>
+      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.14 5대 은행 금리 기준 참고용 시뮬레이션입니다.</p>
     </section>
   </div>
 </div>
@@ -1519,7 +1519,7 @@
 
       <div class="rate-field">
         <div class="rate-quick" id="jeonseRateQuick"></div>
-        <p class="rate-note" id="jeonseRateNote">2026.12.08 기준 5대 은행 전세대출 평균 금리 반영</p>
+        <p class="rate-note" id="jeonseRateNote">2026.12.14 기준 5대 은행 전세대출 평균 금리 반영</p>
       </div>
 
       <div class="field" style="margin-top:16px">
@@ -1725,11 +1725,11 @@
 
   // ===== 이번 주 기준 금리 (5대 시중은행 · 매주 갱신) =====
   // 주담대 평균: 은행연합회 가계대출금리 비교공시, 5대 은행(KB국민·신한·하나·우리·NH농협)
-  //              2026.10월 취급분 신규취급액 평균 5.116% (2026.12.04 보도 기준)
-  // 주담대 최저: 금융감독원 금융상품통합비교공시 2026.11 공시 최저 4.22%(우리은행)
-  // 주담대 보수적: 같은 시점 5대 은행 고정형 상단 6.26% · 변동형 상단 6.51%
-  // 전세 평균: 5대 은행 전세자금대출(변동·만기일시) 취급 평균 4.7~5.0%
-  // 전세 최저: 공시 최저 3.65%(NH농협) / 보수적: 5대 은행 최고 6.35~6.54%
+  //              2026.11월 취급분 신규취급액 평균 5.116% (2026.12.10 보도 기준)
+  // 주담대 범위: 2026.12.10 기준 5년 고정형 4.37~6.36% · 6개월 변동형 4.51~6.65%
+  // 주담대 최저: 위 범위 하단 4.3% 안팎(우대 최대 적용) / 보수적: 변동형 상단 6.65%
+  // 전세 범위: 금감원 금융상품통합비교공시 2026.12.9 · 5대 은행 3.65~6.55%(일부 상단 7.09%)
+  // 전세 평균: 5대 은행 취급 평균 4.8~4.9%
   //
   // 이 값들은 사이트의 rates.json 과 같은 구조입니다. 앱을 열 때
   // https://talkwithkim-cmd.github.io/loan-assistant/rates.json 을 3~4초만 확인해
@@ -1737,11 +1737,11 @@
   // 바로 바꿉니다. 원격에서 실행 코드(JS)를 받아오지 않고 JSON 데이터만 읽습니다
   // (Google Play 정책상 안전). 네트워크가 없거나 실패하면 내장값/캐시로 조용히 계산합니다.
   const BUILTIN_RATES = {
-    asOf: "2026-12-08",
-    label: "2026.12.08",
+    asOf: "2026-12-14",
+    label: "2026.12.14",
     banks: "KB국민 · 신한 · 하나 · 우리 · NH농협",
-    mortgage: { low: 4.2, avg: 5.1, high: 6.3 },
-    jeonse:   { low: 3.7, avg: 4.8, high: 5.8 },
+    mortgage: { low: 4.3, avg: 5.1, high: 6.6 },
+    jeonse:   { low: 3.7, avg: 4.9, high: 6.5 },
     regulation: {
       label: "2026년 12월",
       priceCap: {
@@ -1760,7 +1760,7 @@
       stress: {
         capitalOrReg: 3.0,
         local: 0.75,
-        local2027: 1.5,
+        local2027: 0.75,
         typeFactor: { periodic: 0.3, mixed: 0.6, variable: 1.0 }
       },
       regions: {
@@ -1998,6 +1998,8 @@
     }
     if (state.year2027) {
       notes.push({ type: "warn", icon: "📅", text: "<strong>2027.1월 예정:</strong> 소득 급증 시 2~3년 평균소득으로 DSR을 산정하며, 비거주 1주택자 전세대출 보증이 제한됩니다." });
+      notes.push({ type: "info", icon: "🏦", text: "<strong>지방 주담대 스트레스 DSR:</strong> 2027.6.30까지 현행 2단계(가산금리 +0.75%p 수준)가 유지됩니다. 3단계 정상화는 2027년 하반기 이후 예정이며, 수도권·규제지역 스트레스 금리는 12월 말 고시로 조정될 예정입니다." });
+      notes.push({ type: "info", icon: "📊", text: "<strong>2027년 1분기 자본규제:</strong> 대출 4억 초과·DSR 35% 초과, 25억 초과·LTV 40% 초과 등 고액·고가 주담대와 3주택 이상은 은행 위험가중치가 2~4배로 높아져 취급 축소·금리 상승 요인이 됩니다." });
     } else {
       notes.push({ type: "info", icon: "💡", text: "수도권 주담대는 <strong>5년 주기형</strong>을 선택하면 스트레스 가산금리가 낮아져 한도가 더 나옵니다." });
     }
@@ -2276,8 +2278,8 @@
 
   function basisText() {
     return state.year2027
-      ? "2026.12 기준 · 2027.1 예정 규제 반영"
-      : "2026.12 현행 기준 · 2027.1 규제 미반영";
+      ? `${RATES.label} 기준 · 2027.1 예정 규제 반영`
+      : `${RATES.label} 현행 기준 · 2027.1 규제 미반영`;
   }
 
   function rateDisclaimerText() {
@@ -3083,8 +3085,9 @@ ${paperHtml}
   function applyDefaultRates() {
     if (String(state.rateVer || "") === RATES.asOf) return;
     const wasDefault = (v, list) => list.some(d => Math.abs(Number(v) - d) < 0.001);
+    // 4.2/3.8 은 이전 기본값, 4.8 은 2026.12.08까지의 전세 평균 기본값이다.
     if (wasDefault(state.baseRate, [4.2, BUILTIN_RATES.mortgage.avg])) state.baseRate = RATES.mortgage.avg;
-    if (wasDefault(state.jRate, [3.8, BUILTIN_RATES.jeonse.avg])) state.jRate = RATES.jeonse.avg;
+    if (wasDefault(state.jRate, [3.8, 4.8, BUILTIN_RATES.jeonse.avg])) state.jRate = RATES.jeonse.avg;
     state.rateVer = RATES.asOf;
   }
 
