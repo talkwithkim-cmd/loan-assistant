@@ -781,6 +781,153 @@
   .dsr-guide-key strong { color: var(--emerald); }
   .dsr-guide-note { color: var(--text-muted); font-size: 11.5px; }
   .dsr-guide-list + .dsr-guide-p { margin-top: 5px; }
+
+  /* ===== 안심전세(전세반환보증) 보증료 계산기 ===== */
+  #panel-jeonse-fee { grid-template-columns: 1fr; }
+  .fee-card { grid-column: 1 / -1; }
+  .fee-details > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    user-select: none;
+  }
+  .fee-details > summary::-webkit-details-marker { display: none; }
+  .fee-summary-main { min-width: 0; }
+  .fee-summary-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .fee-summary-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+  .fee-summary-hint {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--navy-soft);
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+  .fee-details[open] .fee-hint-open { display: none; }
+  .fee-details:not([open]) .fee-hint-close { display: none; }
+  .fee-details:not([open]) .fee-body { display: none; }
+  .fee-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 860px) {
+    .fee-body { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  }
+  .fee-inputs .field { margin-bottom: 12px; }
+  .fee-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    line-height: 1.4;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .fee-check input {
+    margin: 2px 0 0;
+    accent-color: var(--emerald);
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+  }
+  .fee-results { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .fee-tiles { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 520px) {
+    .fee-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .fee-tile {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: var(--surface-2);
+    min-width: 0;
+  }
+  .fee-tile.hug { border-top: 3px solid var(--emerald); }
+  .fee-tile.hf { border-top: 3px solid var(--navy); }
+  .fee-tile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+  .fee-tile-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .fee-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .fee-badge.low { background: var(--emerald-soft); color: var(--emerald); }
+  .fee-badge.mid { background: var(--amber-soft); color: var(--amber); }
+  .fee-badge.high { background: var(--red-soft); color: var(--red); }
+  .fee-amount {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 7px 0 2px;
+    line-height: 1.2;
+  }
+  .fee-meta { font-size: 11.5px; color: var(--text-sub); line-height: 1.45; }
+  .fee-tile-note { font-size: 11px; color: var(--text-muted); line-height: 1.45; margin-top: 5px; }
+  .fee-pref-note { margin-top: 6px; font-size: 11px; line-height: 1.45; color: var(--emerald); font-weight: 600; }
+  .fee-compare {
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+  }
+  .fee-compare.hug { background: var(--emerald-soft); border-color: transparent; color: var(--text); }
+  .fee-compare.hf { background: var(--navy-soft); border-color: transparent; color: var(--text); }
+  .fee-compare.same { background: var(--amber-soft); border-color: transparent; color: var(--text); }
+  .fee-rate-table { font-size: 11.5px; margin: 6px 0 8px; }
+  .fee-rate-table th, .fee-rate-table td { padding: 5px 4px; }
+  .fee-rate-table td.num, .fee-rate-table th.num { text-align: right; white-space: nowrap; }
+  .fee-copy-btn {
+    margin-top: 7px;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--navy);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    line-height: 1.3;
+    text-align: left;
+    word-break: keep-all;
+    cursor: pointer;
+  }
+  .fee-copy-btn:hover { border-color: var(--navy); }
+  .hero-fee-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hero-fee-btn:active { background: rgba(255, 255, 255, 0.18); }
   .region-grid {
     display: flex;
     flex-wrap: wrap;
@@ -1743,6 +1890,7 @@
       </div>
 
       <button type="button" class="hero-report-btn" data-make-report="jeonse">📄 대출 가능액 요약 만들기</button>
+      <button type="button" class="hero-fee-btn" id="openFeeCalcBtn">🛡️ 안심전세 보증료 계산기 바로 열기</button>
     </section>
 
     <section class="card">
@@ -1766,6 +1914,194 @@
       <p class="footnote">2026년 12월 금융위원회 기준이며, 실제 한도는 채권보전조치(질권설정 등) 여부 및 은행 심사에 따라 달라집니다.</p>
     </section>
   </div>
+</div>
+
+<!-- 전세대출 탭 하단: 안심전세(전세반환보증) 보증료 계산기 (sticky 결과 영역과 겹치지 않게 별도 컨테이너) -->
+<div class="container hidden" id="panel-jeonse-fee">
+  <section class="card fee-card" id="guaranteeCard">
+    <details class="fee-details" id="guaranteeFeeCalc">
+      <summary class="fee-summary">
+        <span class="fee-summary-main">
+          <span class="fee-summary-title">🛡️ 안심전세(전세반환보증) 보증료 계산기</span>
+          <span class="fee-summary-sub">집값·보증금만 넣으면 HUG · HF 보증료를 바로 비교해요</span>
+        </span>
+        <span class="fee-summary-hint">
+          <span class="fee-hint-open">계산기 열기</span>
+          <span class="fee-hint-close">접기</span>
+        </span>
+      </summary>
+      <div class="fee-body">
+        <div class="fee-inputs">
+          <div class="field">
+            <div class="field-label"><span>주택 유형</span><span class="field-hint">아파트와 빌라 요율이 달라요</span></div>
+            <div class="chip-group" id="gTypeGroup">
+              <button type="button" class="chip active" data-val="apt">아파트</button>
+              <button type="button" class="chip" data-val="other">아파트 외 (빌라·연립·다세대·오피스텔·단독)</button>
+            </div>
+          </div>
+
+          <div class="two-col field">
+            <div>
+              <div class="field-label"><span>주택가격 (시세)</span><span class="field-hint mono" id="gPriceReadable">3억 원</span></div>
+              <div class="input-wrap">
+                <input type="number" id="gPrice" value="30000" min="0" step="1000">
+                <span class="input-unit">만 원</span>
+              </div>
+              <div class="quick-row">
+                <button type="button" class="quick-btn" data-target="gPrice" data-val="20000">2억</button>
+                <button type="button" class="quick-btn" data-target="gPrice" data-val="30000">3억</button>
+                <button type="button" class="quick-btn" data-target="gPrice" data-val="50000">5억</button>
+                <button type="button" class="quick-btn" data-target="gPrice" data-val="70000">7억</button>
+                <button type="button" class="quick-btn" data-target="gPrice" data-val="100000">10억</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-label"><span>전세보증금</span><span class="field-hint mono" id="gDepositReadable">2억 원</span></div>
+              <div class="input-wrap">
+                <input type="number" id="gDeposit" value="20000" min="0" step="1000">
+                <span class="input-unit">만 원</span>
+              </div>
+              <div class="quick-row">
+                <button type="button" class="quick-btn" data-target="gDeposit" data-val="10000">1억</button>
+                <button type="button" class="quick-btn" data-target="gDeposit" data-val="20000">2억</button>
+                <button type="button" class="quick-btn" data-target="gDeposit" data-val="30000">3억</button>
+                <button type="button" class="quick-btn" data-target="gDeposit" data-val="50000">5억</button>
+                <button type="button" class="quick-btn" data-target="gDeposit" data-val="70000">7억</button>
+              </div>
+              <button type="button" class="fee-copy-btn" id="gCopyDeposit">↺ 위 전세대출 보증금 불러오기</button>
+            </div>
+          </div>
+
+          <div class="two-col field">
+            <div>
+              <div class="field-label"><span>선순위 채권 (근저당)</span><span class="field-hint mono" id="gSeniorReadable">없음</span></div>
+              <div class="input-wrap">
+                <input type="number" id="gSenior" value="0" min="0" step="100">
+                <span class="input-unit">만 원</span>
+              </div>
+              <div class="quick-row">
+                <button type="button" class="quick-btn" data-target="gSenior" data-val="0">0</button>
+                <button type="button" class="quick-btn" data-target="gSenior" data-val="5000">5,000만</button>
+                <button type="button" class="quick-btn" data-target="gSenior" data-val="10000">1억</button>
+                <button type="button" class="quick-btn" data-target="gSenior" data-val="20000">2억</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-label"><span>계약 기간 (일수)</span><span class="field-hint mono" id="gDaysReadable">730일 (2년)</span></div>
+              <div class="input-wrap">
+                <input type="number" id="gDays" value="730" min="0" step="1">
+                <span class="input-unit">일</span>
+              </div>
+              <div class="quick-row">
+                <button type="button" class="quick-btn" data-target="gDays" data-val="365">1년</button>
+                <button type="button" class="quick-btn" data-target="gDays" data-val="730">2년</button>
+                <button type="button" class="quick-btn" data-target="gDays" data-val="1095">3년</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>HUG 사회배려 할인</span><span class="field-hint">무주택자만 · 중복 불가</span></div>
+            <div class="chip-group" id="gDiscountGroup">
+              <button type="button" class="chip active" data-val="none">할인 없음</button>
+              <button type="button" class="chip" data-val="60">60% · 소득 5천만↓·한부모·65세↑ 1인</button>
+              <button type="button" class="chip" data-val="40">40% · 신혼·다자녀·장애인 등</button>
+            </div>
+            <label class="fee-check"><input type="checkbox" id="gEcontract"> 부동산 전자계약 3% 추가 할인</label>
+          </div>
+
+          <div class="field">
+            <label class="fee-check"><input type="checkbox" id="gHfPref"> HF 우대가구 할인 대상 (0.01~0.03%p 인하 · 최저 0.02%)</label>
+          </div>
+        </div>
+
+        <div class="fee-results">
+          <div class="fee-tiles">
+            <div class="fee-tile hug">
+              <div class="fee-tile-head">
+                <span class="fee-tile-name">HUG 전세보증금반환보증</span>
+                <span class="fee-badge mid" id="gHugBadge">부채비율 74.1% · 80% 이하</span>
+              </div>
+              <div class="fee-amount mono" id="gHugFee">496,000원</div>
+              <div class="fee-meta" id="gHugMeta">연 0.124% · 1억 초과~2억 이하 · 730일</div>
+              <div class="fee-meta" id="gHugSub">할증·할인 없음</div>
+              <div class="fee-tile-note">부채비율 = (선순위 + 보증금) ÷ (주택가격 × 90%)</div>
+            </div>
+            <div class="fee-tile hf">
+              <div class="fee-tile-head">
+                <span class="fee-tile-name">HF 전세지킴보증</span>
+                <span class="fee-badge low" id="gHfBadge">LTV 66.7% · 70% 이하</span>
+              </div>
+              <div class="fee-amount mono" id="gHfFee">160,000원</div>
+              <div class="fee-meta" id="gHfMeta">연 0.04% · 730일</div>
+              <div class="fee-pref-note hidden" id="gHfPrefNote"></div>
+              <div class="fee-tile-note">LTV = (선순위 + 보증금) ÷ 주택가격 (HUG는 90%로 나눠요)</div>
+            </div>
+          </div>
+
+          <div class="fee-compare" id="gCompare">HF가 HUG보다 336,000원 저렴해요</div>
+
+          <div class="notice-list" id="gFeeNotices"></div>
+
+          <details class="dsr-guide" id="feeRateGuide">
+            <summary>❓ 보증료 요율표 · 계산 기준 보기</summary>
+            <div class="dsr-guide-body">
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">1. 계산식</div>
+                <p class="dsr-guide-p">보증료 = 보증금액 × 연 보증료율 × (계약일수 ÷ 365). 계약일수 730일이면 2년치예요.</p>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">2. HUG 부채비율 <span class="dsr-guide-sub">주택가격 × 90%로 나눠요</span></div>
+                <p class="dsr-guide-p">부채비율 = (선순위 채권 + 전세보증금) ÷ (주택가격 × 90%)</p>
+                <table class="g-table fee-rate-table">
+                  <thead><tr><th>아파트 · 보증금액</th><th class="num">70% 이하</th><th class="num">80% 이하</th><th class="num">80% 초과</th></tr></thead>
+                  <tbody>
+                    <tr><td>1억 이하</td><td class="num">0.097%</td><td class="num">0.117%</td><td class="num">0.137%</td></tr>
+                    <tr><td>1억 초과~2억 이하</td><td class="num">0.102%</td><td class="num">0.124%</td><td class="num">0.146%</td></tr>
+                    <tr><td>2억 초과~5억 이하</td><td class="num">0.107%</td><td class="num">0.131%</td><td class="num">0.154%</td></tr>
+                    <tr><td>5억 초과</td><td class="num">0.113%</td><td class="num">0.138%</td><td class="num">0.164%</td></tr>
+                  </tbody>
+                </table>
+                <table class="g-table fee-rate-table">
+                  <thead><tr><th>아파트 외 · 보증금액</th><th class="num">70% 이하</th><th class="num">80% 이하</th><th class="num">80% 초과</th></tr></thead>
+                  <tbody>
+                    <tr><td>1억 이하</td><td class="num">0.111%</td><td class="num">0.142%</td><td class="num">0.172%</td></tr>
+                    <tr><td>1억 초과~2억 이하</td><td class="num">0.117%</td><td class="num">0.151%</td><td class="num">0.184%</td></tr>
+                    <tr><td>2억 초과~5억 이하</td><td class="num">0.124%</td><td class="num">0.161%</td><td class="num">0.197%</td></tr>
+                    <tr><td>5억 초과</td><td class="num">0.132%</td><td class="num">0.172%</td><td class="num">0.211%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">3. HUG 할증·할인</div>
+                <ul class="dsr-guide-list">
+                  <li>선순위 채권이 주택가액(주택가격×90%)의 <strong>50%를 넘으면 산출 보증료 +10% 할증</strong></li>
+                  <li><strong>사회배려 60% 할인</strong>: 무주택자 중 연소득 합산 5천만 원 이하 · 한부모 · 만 65세 이상 1인 가구</li>
+                  <li><strong>사회배려 40% 할인</strong>: 신혼부부(합산 6천만 원 이하·혼인 7년 이내) · 다자녀(3명 이상) · 장애인 · 고령자 · 노인부양 · 다문화 · 국가유공자 · 의사상자 (중복 불가)</li>
+                  <li><strong>부동산 전자계약 3% 추가 할인</strong> (사회배려 할인과 함께 적용)</li>
+                </ul>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">4. HF 전세지킴보증 <span class="dsr-guide-sub">HF 전세자금보증 이용자 대상</span></div>
+                <p class="dsr-guide-p">LTV = (선순위 채권 + 전세보증금) ÷ <strong>주택가격</strong> (HUG와 달리 90%를 곱하지 않아요)</p>
+                <table class="g-table fee-rate-table">
+                  <thead><tr><th>LTV</th><th class="num">연 보증료율</th></tr></thead>
+                  <tbody>
+                    <tr><td>70% 이하</td><td class="num">0.04%</td></tr>
+                    <tr><td>70% 초과 ~ 80% 이하</td><td class="num">0.11%</td></tr>
+                    <tr><td>80% 초과</td><td class="num">0.18%</td></tr>
+                  </tbody>
+                </table>
+                <p class="dsr-guide-p">우대가구는 0.01~0.03%p 인하(중복 불가, 최저 0.02%). 단독·다중·다가구주택은 타 전세계약 확인서를 내지 않으면 그 보증금 구간의 가장 높은 요율이 적용돼요.</p>
+              </div>
+            </div>
+          </details>
+
+          <p class="footnote">기준: HUG 2025.03.31 신청분부터 개편 요율 · HF 2026.12 공시(2026.12 확인). 실제 보증료·가입 가능 여부는 보증기관 심사와 할인 증빙에 따라 달라집니다. HF 전세지킴보증은 HF 전세자금보증 이용자(취급 은행)만 신청할 수 있어요.</p>
+        </div>
+      </div>
+    </details>
+  </section>
 </div>
 
 <!-- TAB 3: REGULATED REGIONS -->
@@ -2004,6 +2340,15 @@
     jRate: 4.9,
     jExistingAnnual: 0,
     jCredit: "tier5",
+    // 안심전세(전세반환보증) 보증료 계산기
+    gType: "apt",
+    gPrice: 30000,
+    gDeposit: 20000,
+    gSenior: 0,
+    gDays: 730,
+    gDiscount: "none",
+    gEcontract: false,
+    gHfPref: false,
     // Call guide checks
     callChecks: {},
     // Global
@@ -2373,6 +2718,155 @@
       guarantor: state.jGuarantor
     };
     return lastJeonse;
+  }
+
+  /* =====================  안심전세(전세반환보증) 보증료 계산기  ===================== */
+  // HUG 전세보증금반환보증 요율 (2025.03.31 신청분부터 적용 · 2026.12 확인)
+  // 행: 보증금 1억 이하 / 1억 초과~2억 이하 / 2억 초과~5억 이하 / 5억 초과
+  // 열: 부채비율 70% 이하 / 80% 이하 / 80% 초과
+  const HUG_FEE_RATES = {
+    apt: [
+      [0.097, 0.117, 0.137],
+      [0.102, 0.124, 0.146],
+      [0.107, 0.131, 0.154],
+      [0.113, 0.138, 0.164]
+    ],
+    other: [
+      [0.111, 0.142, 0.172],
+      [0.117, 0.151, 0.184],
+      [0.124, 0.161, 0.197],
+      [0.132, 0.172, 0.211]
+    ]
+  };
+  const HUG_DEP_LABELS = ["1억 이하", "1억 초과~2억 이하", "2억 초과~5억 이하", "5억 초과"];
+  const HUG_RATIO_LABELS = ["70% 이하", "80% 이하", "80% 초과"];
+  // HF 전세지킴보증 요율: LTV 70% 이하 / 70% 초과~80% 이하 / 80% 초과
+  const HF_FEE_RATES = [0.04, 0.11, 0.18];
+  const HF_LTV_LABELS = ["70% 이하", "70% 초과~80% 이하", "80% 초과"];
+
+  function fmtExactWon(won) {
+    return Math.round(won).toLocaleString("ko-KR") + "원";
+  }
+
+  function computeGuarantee() {
+    const gType = state.gType === "other" ? "other" : "apt";
+    const price = Math.max(0, Number(state.gPrice) || 0);      // 만 원
+    const deposit = Math.max(0, Number(state.gDeposit) || 0);  // 만 원
+    const senior = Math.max(0, Number(state.gSenior) || 0);    // 만 원
+    const days = Math.max(0, Number(state.gDays) || 0);
+    const discountPct = state.gDiscount === "60" ? 60 : state.gDiscount === "40" ? 40 : 0;
+    const econtract = !!state.gEcontract;
+    const hfPref = !!state.gHfPref;
+
+    const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setText("gPriceReadable", fmtMan(price));
+    setText("gDepositReadable", fmtMan(deposit));
+    setText("gSeniorReadable", senior > 0 ? fmtMan(senior) : "없음");
+    const years = days / 365;
+    setText("gDaysReadable", days > 0 ? `${days.toLocaleString()}일${Number.isInteger(years) ? ` (${years}년)` : ""}` : "0일");
+
+    const valid = price > 0 && deposit > 0 && days > 0;
+
+    // --- HUG: 부채비율 = (선순위 + 보증금) ÷ (주택가격 × 90%) ---
+    const hugDenom = price * 0.9; // 만 원
+    const hugRatio = hugDenom > 0 ? ((senior + deposit) / hugDenom) * 100 : 0;
+    const depTier = deposit <= 10000 ? 0 : deposit <= 20000 ? 1 : deposit <= 50000 ? 2 : 3;
+    const hugCol = hugRatio <= 70 ? 0 : hugRatio <= 80 ? 1 : 2;
+    const hugRate = HUG_FEE_RATES[gType][depTier][hugCol];
+    const hugSurcharge = price > 0 && senior > hugDenom * 0.5; // 선순위 > 주택가격×90%×50% → +10% 할증
+    const hugFeeBeforeDiscount = deposit * 10000 * (hugRate / 100) * (days / 365) * (hugSurcharge ? 1.1 : 1);
+    const hugFee = valid ? Math.round(hugFeeBeforeDiscount * (1 - discountPct / 100) * (econtract ? 0.97 : 1)) : 0;
+
+    // --- HF: LTV = (선순위 + 보증금) ÷ 주택가격 (분모가 HUG와 다름) ---
+    const hfLtv = price > 0 ? ((senior + deposit) / price) * 100 : 0;
+    const hfCol = hfLtv <= 70 ? 0 : hfLtv <= 80 ? 1 : 2;
+    const hfRate = HF_FEE_RATES[hfCol];
+    const hfFee = valid ? Math.round(deposit * 10000 * (hfRate / 100) * (days / 365)) : 0;
+    const hfMinFee = valid ? Math.round(deposit * 10000 * (0.02 / 100) * (days / 365)) : 0;
+
+    const levelClass = (c) => c === 0 ? "low" : c === 1 ? "mid" : "high";
+
+    const hugBadge = document.getElementById("gHugBadge");
+    if (hugBadge) {
+      hugBadge.textContent = valid ? `부채비율 ${hugRatio.toFixed(1)}% · ${HUG_RATIO_LABELS[hugCol]}` : "값 입력 필요";
+      hugBadge.className = "fee-badge " + (valid ? levelClass(hugCol) : "mid");
+    }
+    setText("gHugFee", valid ? fmtExactWon(hugFee) : "-");
+    setText("gHugMeta", valid ? `연 ${hugRate.toFixed(3)}% · ${HUG_DEP_LABELS[depTier]} · ${days.toLocaleString()}일` : "주택가격·보증금을 입력하세요");
+    const hugTags = [];
+    if (hugSurcharge) hugTags.push("선순위 50% 초과 +10% 할증");
+    if (discountPct > 0) hugTags.push(`사회배려 ${discountPct}% 할인`);
+    if (econtract) hugTags.push("전자계약 3% 할인");
+    let hugSubTxt = "할증·할인 없음";
+    if (valid && hugTags.length) {
+      hugSubTxt = (discountPct > 0 || econtract)
+        ? `${fmtExactWon(hugFeeBeforeDiscount)} → ${fmtExactWon(hugFee)} (${hugTags.join(" · ")})`
+        : `${fmtExactWon(hugFee)} (${hugTags.join(" · ")})`;
+    }
+    setText("gHugSub", valid ? hugSubTxt : "");
+
+    const hfBadge = document.getElementById("gHfBadge");
+    if (hfBadge) {
+      hfBadge.textContent = valid ? `LTV ${hfLtv.toFixed(1)}% · ${HF_LTV_LABELS[hfCol]}` : "값 입력 필요";
+      hfBadge.className = "fee-badge " + (valid ? levelClass(hfCol) : "mid");
+    }
+    setText("gHfFee", valid ? fmtExactWon(hfFee) : "-");
+    setText("gHfMeta", valid ? `연 ${hfRate.toFixed(2)}% · ${days.toLocaleString()}일` : "주택가격·보증금을 입력하세요");
+
+    const prefNote = document.getElementById("gHfPrefNote");
+    if (prefNote) {
+      prefNote.classList.toggle("hidden", !hfPref);
+      if (hfPref) {
+        prefNote.textContent = valid
+          ? `우대가구 대상이면 0.01~0.03%p 인하(최저 0.02%) → 최저 0.02% 적용 시 ${fmtExactWon(hfMinFee)}`
+          : "우대가구 대상이면 0.01~0.03%p 인하(최저 0.02%)";
+      }
+    }
+
+    const cmp = document.getElementById("gCompare");
+    if (cmp) {
+      if (!valid) {
+        cmp.textContent = "주택가격과 전세보증금을 입력하면 HUG · HF 보증료를 바로 비교해 드려요.";
+        cmp.className = "fee-compare";
+      } else if (hugFee === hfFee) {
+        cmp.textContent = `HUG와 HF 보증료가 같아요 (${fmtExactWon(hugFee)})`;
+        cmp.className = "fee-compare same";
+      } else if (hugFee < hfFee) {
+        cmp.textContent = `🟢 HUG가 HF보다 ${fmtExactWon(hfFee - hugFee)} 저렴해요`;
+        cmp.className = "fee-compare hug";
+      } else {
+        cmp.textContent = `🔵 HF가 HUG보다 ${fmtExactWon(hugFee - hfFee)} 저렴해요`;
+        cmp.className = "fee-compare hf";
+      }
+    }
+
+    const notes = [];
+    if (!valid) {
+      notes.push({ type: "info", icon: "💡", text: "주택가격·전세보증금·계약 기간을 입력하면 보증료와 <strong>가입 기준 경고</strong>가 바로 표시돼요." });
+    } else {
+      if (deposit > 70000) {
+        notes.push({ type: "danger", icon: "🚫", text: "전세보증금이 <strong>7억 원</strong>을 넘어요. HUG·HF 가입 기준(수도권 7억·지방 5억 이하)을 넘어 <strong>가입이 어려울 수 있어요.</strong>" });
+      } else if (deposit > 50000) {
+        notes.push({ type: "warn", icon: "⚠️", text: "전세보증금이 <strong>5억 원</strong>을 넘어요. 수도권(7억 이하)은 가능하지만 <strong>지방(5억 이하)은 가입 기준 초과 가능</strong>이 있어요." });
+      }
+      if (senior + deposit > price * 0.9) {
+        notes.push({ type: "warn", icon: "⚠️", text: `선순위 + 보증금 <strong>${fmtMan(senior + deposit)}</strong>이 주택가격 × 90%(<strong>${fmtMan(Math.round(price * 0.9))}</strong>)를 넘어 <strong>가입 기준 초과 가능</strong>` });
+      }
+      if (senior > price * 0.6) {
+        notes.push({ type: "warn", icon: "⚠️", text: `선순위 채권 <strong>${fmtMan(senior)}</strong>이 주택가격 × 60%(<strong>${fmtMan(Math.round(price * 0.6))}</strong>)를 넘어 <strong>가입 기준 초과 가능</strong>` });
+      }
+      if (hugSurcharge) {
+        notes.push({ type: "info", icon: "📈", text: "선순위 채권이 주택가액(주택가격×90%)의 50%를 넘어 HUG 보증료에 <strong>10% 할증</strong>이 붙었어요." });
+      }
+    }
+    if (deposit > 0 && deposit <= 30000) {
+      notes.push({ type: "ok", icon: "🏛️", text: "<strong>지자체 보증료 지원사업 대상</strong> (국토교통부 · 최대 40만 원): 전세보증금 3억 이하 무주택 임차인 — 청년(연 5천만 이하)·신혼(7.5천만 이하) <strong>전액</strong>, 청년 외 연 6천만 이하 <strong>90%</strong> 환급" });
+    }
+    const box = document.getElementById("gFeeNotices");
+    if (box) {
+      box.innerHTML = notes.map(n => `<div class="notice ${n.type}"><span class="notice-icon">${n.icon}</span><div>${n.text}</div></div>`).join("");
+      box.classList.toggle("hidden", notes.length === 0);
+    }
   }
 
   /* =====================  상담 요약 결과지  ===================== */
@@ -2758,6 +3252,7 @@ ${paperHtml}
   function recomputeAll() {
     computeMortgage();
     computeJeonse();
+    computeGuarantee();
     renderReport();
   }
 
@@ -2765,6 +3260,7 @@ ${paperHtml}
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
     document.getElementById("panel-mortgage").classList.toggle("hidden", state.activeTab !== "mortgage");
     document.getElementById("panel-jeonse").classList.toggle("hidden", state.activeTab !== "jeonse");
+    document.getElementById("panel-jeonse-fee").classList.toggle("hidden", state.activeTab !== "jeonse");
     document.getElementById("panel-regions").classList.toggle("hidden", state.activeTab !== "regions");
     document.getElementById("panel-callguide").classList.toggle("hidden", state.activeTab !== "callguide");
     document.getElementById("panel-report").classList.toggle("hidden", state.activeTab !== "report");
@@ -2777,11 +3273,15 @@ ${paperHtml}
     bindActive("#jHousingGroup", state.jHousing);
     bindActive("#jGuarantorGroup", state.jGuarantor);
     bindActive("#jCreditGroup", state.jCredit || "tier5");
+    bindActive("#gTypeGroup", state.gType || "apt");
+    bindActive("#gDiscountGroup", state.gDiscount || "none");
 
-    ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual"].forEach(id => {
+    ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual", "gPrice", "gDeposit", "gSenior", "gDays"].forEach(id => {
       document.getElementById(id).value = state[id];
     });
     document.getElementById("toggle2027").checked = !!state.year2027;
+    document.getElementById("gEcontract").checked = !!state.gEcontract;
+    document.getElementById("gHfPref").checked = !!state.gHfPref;
     syncRateButtons();
 
     if (state.activeTab === "report") renderReport();
@@ -2815,14 +3315,39 @@ ${paperHtml}
   bindChips("jHousingGroup", "jHousing");
   bindChips("jGuarantorGroup", "jGuarantor");
   bindChips("jCreditGroup", "jCredit");
+  bindChips("gTypeGroup", "gType");
+  bindChips("gDiscountGroup", "gDiscount");
 
-  ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual"].forEach(id => {
+  ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual", "gPrice", "gDeposit", "gSenior", "gDays"].forEach(id => {
     document.getElementById(id).addEventListener("input", e => {
       state[id] = Number(e.target.value) || 0;
       syncRateButtons();
       saveState();
       recomputeAll();
     });
+  });
+
+  ["gEcontract", "gHfPref"].forEach(id => {
+    document.getElementById(id).addEventListener("change", e => {
+      state[id] = e.target.checked;
+      saveState();
+      recomputeAll();
+    });
+  });
+
+  document.getElementById("gCopyDeposit").addEventListener("click", () => {
+    state.gDeposit = Number(state.jDeposit) || 0;
+    document.getElementById("gDeposit").value = state.gDeposit;
+    saveState();
+    recomputeAll();
+  });
+
+  document.getElementById("openFeeCalcBtn").addEventListener("click", () => {
+    const d = document.getElementById("guaranteeFeeCalc");
+    if (d) d.open = true;
+    const card = document.getElementById("guaranteeCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    computeGuarantee();
   });
 
   document.querySelectorAll(".quick-btn").forEach(btn => {
