@@ -1819,7 +1819,7 @@
 
       <div class="rate-field">
         <div class="rate-quick" id="baseRateQuick"></div>
-        <p class="rate-note" id="baseRateNote">2026.12.14 기준 5대 은행 평균 금리 반영</p>
+        <p class="rate-note" id="baseRateNote">2026.12.21 기준 5대 은행 평균 금리 반영</p>
       </div>
 
       <div class="two-col field">
@@ -1931,7 +1931,7 @@
       <h2 class="card-title">계약 전 핵심 체크리스트</h2>
       <div class="notice-list" id="checklist"></div>
       <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.14 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026 현재 기준 · 2027.1 예정 규제 미반영)</p>
+      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.21 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026 현재 기준 · 2027.1 예정 규제 미반영)</p>
     </section>
   </div>
 </div>
@@ -2059,7 +2059,7 @@
 
       <div class="rate-field">
         <div class="rate-quick" id="jeonseRateQuick"></div>
-        <p class="rate-note" id="jeonseRateNote">2026.12.14 기준 5대 은행 전세대출 평균 금리 반영</p>
+        <p class="rate-note" id="jeonseRateNote">2026.12.21 기준 5대 은행 전세대출 평균 금리 반영</p>
       </div>
 
       <div class="field" style="margin-top:16px">
@@ -2494,10 +2494,10 @@
 
   // ===== 이번 주 기준 금리 (5대 시중은행 · 매주 갱신) =====
   // 주담대 평균: 은행연합회 가계대출금리 비교공시, 5대 은행(KB국민·신한·하나·우리·NH농협)
-  //              2026.11월 취급분 신규취급액 평균 5.116% (2026.12.10 보도 기준)
-  // 주담대 범위: 2026.12.10 기준 5년 고정형 4.37~6.36% · 6개월 변동형 4.51~6.65%
-  // 주담대 최저: 위 범위 하단 4.3% 안팎(우대 최대 적용) / 보수적: 변동형 상단 6.65%
-  // 전세 범위: 금감원 금융상품통합비교공시 2026.12.9 · 5대 은행 3.65~6.55%(일부 상단 7.09%)
+  //              11월 신규취급액 COFIX 3.74%(2026.12.15 공시, +0.12%p) · 신규취급 평균 5.116%
+  // 주담대 범위: 2026.12.17 기준 5년 고정형 4.20~6.18% · 6개월 변동형 4.45~6.75%
+  // 주담대 최저: 고정형 하단 4.2% 안팎(우대 최대 적용) / 보수적: 변동형 상단 6.75%
+  // 전세 범위: 2026.12.15 기준 변동형 3.86~6.56%
   // 전세 평균: 5대 은행 취급 평균 4.8~4.9%
   //
   // 이 값들은 사이트의 rates.json 과 같은 구조입니다. 앱을 열 때
@@ -2506,11 +2506,11 @@
   // 바로 바꿉니다. 원격에서 실행 코드(JS)를 받아오지 않고 JSON 데이터만 읽습니다
   // (Google Play 정책상 안전). 네트워크가 없거나 실패하면 내장값/캐시로 조용히 계산합니다.
   const BUILTIN_RATES = {
-    asOf: "2026-12-14",
-    label: "2026.12.14",
+    asOf: "2026-12-21",
+    label: "2026.12.21",
     banks: "KB국민 · 신한 · 하나 · 우리 · NH농협",
-    mortgage: { low: 4.3, avg: 5.1, high: 6.6 },
-    jeonse:   { low: 3.7, avg: 4.9, high: 6.5 },
+    mortgage: { low: 4.2, avg: 5.1, high: 6.8 },
+    jeonse:   { low: 3.9, avg: 4.9, high: 6.6 },
     regulation: {
       label: "2026년 12월",
       priceCap: {
