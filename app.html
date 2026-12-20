@@ -140,25 +140,128 @@
     font-size: 12.5px;
     color: #cbd5e1;
   }
-  .mode-pill {
+  /* ---------- 적용 기준 세그먼트 (2026 현재 / 2027 예정) ---------- */
+  .basis-control {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+  }
+  .basis-native-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+  }
+  .basis-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .basis-seg {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.2);
+    gap: 2px;
+    padding: 3px;
     border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 12px;
-    color: #f8fafc;
-    cursor: pointer;
-    user-select: none;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.24);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
   }
-  .mode-pill input { accent-color: #2dd4bf; margin: 0; }
+  .basis-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 7px 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+  }
+  .basis-btn:hover { color: #ffffff; background: rgba(255,255,255,0.10); }
+  .basis-btn:active { transform: scale(0.97); }
+  .basis-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  #basisBtn2026.active {
+    background: linear-gradient(135deg, #2dd4bf 0%, #5eead4 100%);
+    color: #062b28;
+    box-shadow: 0 2px 10px rgba(45, 212, 191, 0.35);
+  }
+  #basisBtn2026.active:hover { color: #062b28; background: linear-gradient(135deg, #2dd4bf 0%, #5eead4 100%); }
+  #basisBtn2027.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    color: #1f1300;
+    box-shadow: 0 2px 12px rgba(251, 191, 36, 0.5);
+  }
+  #basisBtn2027.active:hover { color: #1f1300; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+  #basisBtn2027:not(.active) { color: #fde68a; }
+  #basisBtn2027:not(.active):hover { color: #fff7d6; background: rgba(251,191,36,0.16); }
+  .basis-control[data-mode="preview"] .basis-seg {
+    border-color: rgba(251, 191, 36, 0.75);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+  }
+  .basis-help {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #b9cde2;
+    text-align: right;
+    word-break: keep-all;
+    max-width: 520px;
+  }
+  .basis-control[data-mode="preview"] .basis-help { color: #fde68a; }
+  .basis-preview-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    border-radius: 999px;
+    padding: 4px 11px;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .basis-preview-badge::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+  }
+  .basis-preview-badge[hidden] { display: none; }
   .header-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  @media (max-width: 819px) {
+    .header-actions { width: 100%; }
+    .basis-control { flex: 1 1 100%; align-items: flex-start; }
+    .basis-row { justify-content: flex-start; width: 100%; }
+    .basis-help { text-align: left; max-width: none; }
   }
   .back-link {
     display: inline-flex;
@@ -644,6 +747,30 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+  .hero-basis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 8px;
+  }
+  .hero-basis-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.22);
+    color: #5eead4;
+    white-space: nowrap;
+  }
+  .hero-basis-note { font-size: 11.5px; color: #cbd5e1; }
+  .hero-basis.preview .hero-basis-chip {
+    background: rgba(251, 191, 36, 0.92);
+    color: #1f1300;
+  }
+  .hero-basis.preview .hero-basis-note { color: #fde68a; font-weight: 700; }
   .hero-metrics {
     margin-top: 14px;
     padding-top: 12px;
@@ -1487,11 +1614,18 @@
       <p class="header-sub">손님의 주택담보대출·전세자금대출 한도를 10초에 정리합니다</p>
     </div>
     <div class="header-actions">
-      <label class="mode-pill">
-        <input type="checkbox" id="toggle2027">
-        <span>2027.1월 예정 규제 반영</span>
-      </label>
-      <a class="back-link" href="./index.html">← 소개 페이지</a>
+      <div class="basis-control" id="basisControl" data-mode="current">
+        <input type="checkbox" id="toggle2027" class="basis-native-toggle" tabindex="-1" aria-hidden="true" aria-label="2027년 1월 예정 규제 반영">
+        <div class="basis-row">
+          <div class="basis-seg" role="group" aria-label="적용 규제 기준 선택">
+            <button type="button" class="basis-btn active" id="basisBtn2026" data-basis="2026" aria-pressed="true">2026 현재</button>
+            <button type="button" class="basis-btn" id="basisBtn2027" data-basis="2027" aria-pressed="false">2027 예정</button>
+          </div>
+          <a class="back-link" href="./index.html">← 소개 페이지</a>
+        </div>
+        <span class="basis-preview-badge" id="basisPreviewBadge" hidden>미리보기: 2027.1 시행 예정 규제 적용 중</span>
+        <p class="basis-help" id="basisHelp">2026년 현재 기준 계산 중 · 2027 예정 규제를 보려면 오른쪽 클릭</p>
+      </div>
     </div>
   </div>
 </header>
@@ -1682,6 +1816,10 @@
         <span>·</span>
         <span>적용 금리 <strong id="appliedRateText" class="mono">5.1% (+스트레스 0.9%p)</strong></span>
       </div>
+      <div class="hero-basis" data-basis-hero>
+        <span class="hero-basis-chip" data-basis-chip>2026 현재 기준</span>
+        <span class="hero-basis-note" data-basis-note>2027.1 예정 규제 미반영</span>
+      </div>
 
       <div class="hero-metrics">
         <div class="metric-box">
@@ -1728,7 +1866,7 @@
       <h2 class="card-title">계약 전 핵심 체크리스트</h2>
       <div class="notice-list" id="checklist"></div>
       <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.14 5대 은행 금리 기준 참고용 시뮬레이션입니다.</p>
+      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.14 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026 현재 기준 · 2027.1 예정 규제 미반영)</p>
     </section>
   </div>
 </div>
@@ -1912,6 +2050,10 @@
         <span>보증금 대비 <strong id="jRatio" class="mono">80.0%</strong></span>
         <span>·</span>
         <span>보증기관 보증비율 <strong id="jGuaranteePct" class="mono">80%</strong></span>
+      </div>
+      <div class="hero-basis" data-basis-hero>
+        <span class="hero-basis-chip" data-basis-chip>2026 현재 기준</span>
+        <span class="hero-basis-note" data-basis-note>2027.1 예정 규제 미반영</span>
       </div>
 
       <div class="hero-metrics">
@@ -2254,7 +2396,7 @@
         <p class="copy-hint">아래 요약을 길게 눌러 <b>전체 선택 → 복사</b> 하거나, 위의 저장 버튼으로 파일을 카톡에 보내세요.</p>
         <textarea id="copyFallbackArea" readonly></textarea>
       </div>
-      <p class="footnote">결과지는 위 계산기에 입력된 최신 조건을 그대로 담고, 2027.1월 토글 상태도 함께 표시합니다.</p>
+      <p class="footnote">결과지는 위 계산기에 입력된 최신 조건을 그대로 담고, 적용 기준(2026 현재 / 2027 예정)도 함께 표시합니다.</p>
     </section>
   </div>
 
@@ -2987,8 +3129,31 @@
 
   function basisText() {
     return state.year2027
-      ? `${RATES.label} 기준 · 2027.1 예정 규제 반영`
-      : `${RATES.label} 현행 기준 · 2027.1 규제 미반영`;
+      ? `${RATES.label} 기준 · 2027 예정 (2027.1 시행 예정 규제 반영)`
+      : `${RATES.label} 기준 · 2026 현재 (2027.1 예정 규제 미반영)`;
+  }
+
+  function syncBasisUI() {
+    const on = !!state.year2027;
+    const toggle = document.getElementById("toggle2027");
+    if (toggle && toggle.checked !== on) toggle.checked = on;
+    const ctrl = document.getElementById("basisControl");
+    if (ctrl) ctrl.setAttribute("data-mode", on ? "preview" : "current");
+    const b26 = document.getElementById("basisBtn2026");
+    const b27 = document.getElementById("basisBtn2027");
+    if (b26) { b26.classList.toggle("active", !on); b26.setAttribute("aria-pressed", on ? "false" : "true"); }
+    if (b27) { b27.classList.toggle("active", on); b27.setAttribute("aria-pressed", on ? "true" : "false"); }
+    const help = document.getElementById("basisHelp");
+    if (help) help.textContent = on
+      ? "2027년 1월 시행 예정 규제를 미리 적용해 계산 중 · 2026 현재로 되돌리려면 왼쪽 클릭"
+      : "2026년 현재 기준 계산 중 · 2027 예정 규제를 보려면 오른쪽 클릭";
+    const badge = document.getElementById("basisPreviewBadge");
+    if (badge) badge.hidden = !on;
+    document.querySelectorAll("[data-basis-hero]").forEach(box => box.classList.toggle("preview", on));
+    document.querySelectorAll("[data-basis-chip]").forEach(el => { el.textContent = on ? "2027 예정 기준" : "2026 현재 기준"; });
+    document.querySelectorAll("[data-basis-note]").forEach(el => { el.textContent = on ? "미리보기 · 2027.1 시행 예정 규제 적용 중" : "2027.1 예정 규제 미반영"; });
+    const foot = document.getElementById("basisFootnote");
+    if (foot) foot.textContent = `${RATES.regulation.label} 금융위원회·은행연합회 규제 및 ${RATES.label} 5대 은행 금리 기준 참고용 시뮬레이션입니다. (${on ? "2027 예정 기준 · 2027.1 시행 예정 규제 반영" : "2026 현재 기준 · 2027.1 예정 규제 미반영"})`;
   }
 
   function rateDisclaimerText() {
@@ -3390,7 +3555,7 @@ ${paperHtml}
     ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual", "gPrice", "gDeposit", "gSenior", "gDays"].forEach(id => {
       document.getElementById(id).value = state[id];
     });
-    document.getElementById("toggle2027").checked = !!state.year2027;
+    syncBasisUI();
     document.getElementById("gEcontract").checked = !!state.gEcontract;
     document.getElementById("gHfPref").checked = !!state.gHfPref;
     syncRateButtons();
@@ -3523,7 +3688,20 @@ ${paperHtml}
   document.getElementById("toggle2027").addEventListener("change", e => {
     state.year2027 = e.target.checked;
     saveState();
+    syncBasisUI();
     recomputeAll();
+  });
+
+  function setYear2027(on) {
+    const toggle = document.getElementById("toggle2027");
+    if (!toggle) return;
+    if (!!toggle.checked === !!on) { syncBasisUI(); return; }
+    toggle.checked = !!on;
+    toggle.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  [["basisBtn2026", false], ["basisBtn2027", true]].forEach(([id, on]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", () => setYear2027(on));
   });
 
   // Regulated regions data & search
