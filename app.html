@@ -350,6 +350,7 @@
     .tab-bar-wrap { padding: 0 20px; }
   }
   .tab-bar {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 3px;
@@ -358,28 +359,62 @@
     border-radius: 14px;
     padding: 5px;
     box-shadow: var(--shadow);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* 활성 탭 위에 놓이는 슬라이딩 하이라이트 — JS가 활성 버튼의 실제 사각형에 정확히 맞춰 배치 */
+  .tab-highlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.22s cubic-bezier(.4, 0, .2, 1), width 0.22s cubic-bezier(.4, 0, .2, 1), opacity 0.12s ease;
+    will-change: transform, width;
   }
   .tab-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     border: 0;
     background: transparent;
     color: var(--text-sub);
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--tab-fs, clamp(9.5px, 2.85vw, 11px));
     font-weight: 700;
+    line-height: 1.25;
     padding: 9px 1px;
     border-radius: 10px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: color 0.15s ease;
     white-space: nowrap;
     min-width: 0;
-    overflow: hidden;
+    text-align: center;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
-  .tab-btn.active {
-    background: var(--navy);
-    color: #ffffff;
-  }
+  .tab-btn .tab-ico { flex: none; line-height: 1; }
+  .tab-btn .tab-txt { flex: none; }
+  .tab-btn.active { color: #ffffff; }
+  /* JS 실행 전(또는 실패 시)에는 버튼 자체 배경으로 활성 표시 */
+  .tab-bar:not(.highlight-ready) .tab-btn.active { background: var(--navy); }
   @media (prefers-color-scheme: dark) {
     .tab-btn.active { color: #0b111b; }
+  }
+  @media (max-width: 359px) {
+    .tab-btn { gap: 2px; padding: 9px 0; }
+    .tab-btn .tab-ico { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-highlight { transition: opacity 0.12s ease; }
   }
 
   .container {
@@ -1462,12 +1497,13 @@
 </header>
 
 <div class="tab-bar-wrap">
-  <div class="tab-bar">
-    <button type="button" class="tab-btn active" data-tab="mortgage">🏠 주담대</button>
-    <button type="button" class="tab-btn" data-tab="jeonse">🔑 전세대출</button>
-    <button type="button" class="tab-btn" data-tab="regions">📍 규제지역</button>
-    <button type="button" class="tab-btn" data-tab="callguide">📞 전화상담</button>
-    <button type="button" class="tab-btn" data-tab="report">📄 결과지</button>
+  <div class="tab-bar" role="tablist" aria-label="대출비서 메뉴">
+    <span class="tab-highlight" aria-hidden="true"></span>
+    <button type="button" class="tab-btn active" data-tab="mortgage" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">🏠</span><span class="tab-txt">주담대</span></button>
+    <button type="button" class="tab-btn" data-tab="jeonse" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🔑</span><span class="tab-txt">전세대출</span></button>
+    <button type="button" class="tab-btn" data-tab="regions" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">규제지역</span></button>
+    <button type="button" class="tab-btn" data-tab="callguide" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📞</span><span class="tab-txt">전화상담</span></button>
+    <button type="button" class="tab-btn" data-tab="report" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📄</span><span class="tab-txt">결과지</span></button>
   </div>
 </div>
 
@@ -1689,7 +1725,7 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title">상담사 핵심 체크리스트</h2>
+      <h2 class="card-title">계약 전 핵심 체크리스트</h2>
       <div class="notice-list" id="checklist"></div>
       <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
       <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.14 5대 은행 금리 기준 참고용 시뮬레이션입니다.</p>
@@ -1908,7 +1944,7 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title">전세대출 상담사 체크리스트</h2>
+      <h2 class="card-title">전세대출 계약 전 핵심 체크리스트</h2>
       <div class="notice-list" id="jChecklist"></div>
       <button type="button" class="action-btn" data-make-report="jeonse">📄 이 조건으로 상담 결과지 만들기 →</button>
       <p class="footnote">2026년 12월 금융위원회 기준이며, 실제 한도는 채권보전조치(질권설정 등) 여부 및 은행 심사에 따라 달라집니다.</p>
@@ -2188,7 +2224,7 @@
         <textarea class="rep-input" id="repMemo" placeholder="예: 12/10 잔금, 기존 주택 6개월 처분 약정 확인"></textarea>
       </div>
 
-      <div class="rep-sub">상담사 · 중개사 정보 (선택)</div>
+      <div class="rep-sub">담당 중개사 정보 (선택)</div>
 
       <div class="field">
         <div class="field-label"><span>상호</span></div>
@@ -3073,7 +3109,7 @@
     if (shop) advLines.push(`<div class="rep-adv-v">${esc(shop)}</div>`);
     if (manager) advLines.push(`<div class="rep-adv-line">담당 ${esc(manager)}</div>`);
     if (phone) advLines.push(`<div class="rep-adv-line mono">${esc(phone)}</div>`);
-    const advHtml = advLines.length ? advLines.join("") : `<div class="rep-adv-empty">상담사 정보 미입력</div>`;
+    const advHtml = advLines.length ? advLines.join("") : `<div class="rep-adv-empty">중개사 정보 미입력</div>`;
     const sealName = shop || manager;
     const seal = sealName ? `<div class="rep-seal">${esc(sealName.slice(0, 8))}</div>` : "";
     const titleHtml = shop
@@ -3256,8 +3292,83 @@ ${paperHtml}
     renderReport();
   }
 
+  /* ===== 탭 바 슬라이딩 하이라이트: 활성 탭 버튼의 실제 사각형에 0px 오차로 맞춤 ===== */
+  function positionTabHighlight(animate) {
+    const bar = document.querySelector(".tab-bar");
+    const hl = bar && bar.querySelector(".tab-highlight");
+    if (!bar || !hl) return;
+    const btn = bar.querySelector(".tab-btn.active");
+    if (!btn) { hl.style.opacity = "0"; return; }
+    const barRect = bar.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    if (!btnRect.width || !btnRect.height) return;
+    const first = !bar.classList.contains("highlight-ready");
+    const x = btnRect.left - barRect.left - bar.clientLeft;
+    const y = btnRect.top - barRect.top - bar.clientTop;
+    if (animate === false || first) hl.style.transition = "none";
+    hl.style.width = btnRect.width + "px";
+    hl.style.height = btnRect.height + "px";
+    hl.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
+    hl.style.opacity = "1";
+    bar.classList.add("highlight-ready");
+    if (animate === false || first) {
+      void hl.offsetWidth;
+      hl.style.transition = "";
+    }
+  }
+  /* 모든 탭 라벨이 버튼 안에 들어오도록 글자 크기를 필요할 때만 자동으로 줄임 (큰 글씨 설정·좁은 폭 대응) */
+  function fitTabLabels() {
+    const bar = document.querySelector(".tab-bar");
+    if (!bar) return;
+    const btns = [...bar.querySelectorAll(".tab-btn")];
+    if (!btns.length) return;
+    bar.style.removeProperty("--tab-fs");
+    for (let pass = 0; pass < 4; pass++) {
+      let worst = 1;
+      btns.forEach(b => {
+        const cs = getComputedStyle(b);
+        const avail = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (!(avail > 0)) return;
+        const kids = [...b.children].filter(el => getComputedStyle(el).display !== "none");
+        const gap = parseFloat(cs.columnGap) || 0;
+        let need = 0;
+        kids.forEach((el, i) => { need += el.getBoundingClientRect().width + (i ? gap : 0); });
+        if (need > avail) worst = Math.min(worst, avail / need);
+      });
+      if (worst >= 0.995) break;
+      const cur = parseFloat(getComputedStyle(btns[0]).fontSize) || 11;
+      const next = Math.max(8, Math.floor(cur * worst * 100) / 100);
+      if (!(next < cur)) break;
+      bar.style.setProperty("--tab-fs", next + "px");
+    }
+  }
+  let lastTabBarW = -1;
+  function refreshTabBar(animate) {
+    fitTabLabels();
+    positionTabHighlight(animate);
+  }
+  window.addEventListener("resize", () => refreshTabBar(false));
+  window.addEventListener("orientationchange", () => setTimeout(() => refreshTabBar(false), 150));
+  if (typeof ResizeObserver === "function") {
+    const barEl = document.querySelector(".tab-bar");
+    if (barEl) new ResizeObserver(() => {
+      const w = barEl.clientWidth;
+      if (w !== lastTabBarW) { lastTabBarW = w; fitTabLabels(); }
+      positionTabHighlight(false);
+    }).observe(barEl);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => refreshTabBar(false));
+  }
+
   function syncUI() {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const on = b.dataset.tab === state.activeTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    fitTabLabels();
+    positionTabHighlight(true);
     document.getElementById("panel-mortgage").classList.toggle("hidden", state.activeTab !== "mortgage");
     document.getElementById("panel-jeonse").classList.toggle("hidden", state.activeTab !== "jeonse");
     document.getElementById("panel-jeonse-fee").classList.toggle("hidden", state.activeTab !== "jeonse");
