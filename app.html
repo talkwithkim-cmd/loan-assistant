@@ -1241,6 +1241,38 @@
   }
   .price-address-chip span { min-width: 0; overflow-wrap: anywhere; }
   .price-result-copy { margin-top: 0; margin-left: auto; font-family: inherit; cursor: pointer; }
+  /* 2026 공시가격 주소 자동검색 */
+  .price-search-btn {
+    flex: 0 0 auto; margin-top: 0; padding: 0 10px; border-radius: 10px;
+    font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+    background: var(--navy); color: #fff; border-color: var(--navy);
+  }
+  .price-search-btn:hover { border-color: var(--navy); filter: brightness(1.08); }
+  .price-search-btn[disabled] { opacity: 0.55; cursor: default; }
+  .pc-search-status { margin-top: 6px; font-size: 11px; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+  .pc-search-status strong { color: var(--text-sub); }
+  .pc-search-status.ok { color: var(--emerald); font-weight: 700; }
+  .pc-search-status.ok strong { color: var(--emerald); }
+  .pc-search-status.warn { color: var(--text-sub); }
+  .pc-search-panel {
+    margin-top: 6px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); max-height: 268px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .pc-search-item {
+    display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border);
+    background: transparent; padding: 9px 11px; font-family: inherit; cursor: pointer; color: var(--text);
+  }
+  .pc-search-item:last-child { border-bottom: 0; }
+  .pc-search-item:hover, .pc-search-item:focus { background: var(--navy-soft); outline: none; }
+  .pc-si-title {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all;
+  }
+  .pc-si-title > span:first-child { min-width: 0; }
+  .pc-si-price { flex: 0 0 auto; color: var(--navy); font-weight: 800; }
+  .pc-si-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--text-sub); line-height: 1.45; word-break: keep-all; }
+  .pc-search-note { padding: 9px 11px; font-size: 11.5px; line-height: 1.55; color: var(--text-sub); word-break: keep-all; }
+  .pc-search-note b { color: var(--text); }
   .region-grid {
     display: flex;
     flex-wrap: wrap;
@@ -2338,14 +2370,17 @@
           <div class="field price-address-field">
             <div class="field-label">
               <span>주택 주소 · 동·호수</span>
-              <span class="field-hint">선택 · 복사해서 시세 검색에 붙여 넣기</span>
+              <span class="field-hint">입력하면 2026 공시가격 자동검색</span>
             </div>
             <div class="price-address-row">
               <div class="input-wrap">
-                <input type="text" id="pcAddress" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="주택 주소 · 동·호수">
+                <input type="text" id="pcAddress" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="주택 주소 · 동·호수" aria-describedby="pcSearchStatus">
               </div>
+              <button type="button" class="price-link-btn price-search-btn" id="pcSearchPrice" aria-label="2026 공시가격 자동검색">🔎 공시가격</button>
               <button type="button" class="price-link-btn price-copy-btn" id="pcCopyAddress">주소 복사</button>
             </div>
+            <div class="pc-search-status" id="pcSearchStatus" aria-live="polite">주소(동·번지·단지명·호수)를 넣으면 <strong>2026.1.1 공시가격</strong>을 찾아드려요 · 아파트·연립·다세대</div>
+            <div class="pc-search-panel hidden" id="pcSearchPanel" role="listbox" aria-label="2026 공시가격 검색 결과"></div>
           </div>
 
           <div class="field">
@@ -3009,6 +3044,7 @@
     syncUI();
     saveState();
     recomputeAll();
+    pcResetSearchUI();
     showToast("주택가격 판정 입력값을 초기화했어요");
   }
 
@@ -4395,8 +4431,27 @@ ${paperHtml}
       state.hAddress = e.target.value;
       saveState();
       recomputeAll();
+      pcOnAddressEdited();
     });
+    pcAddressEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        pcRunSearch(pcAddressEl.value, { explicit: true });
+      }
+    });
+    pcAddressEl.addEventListener("focus", () => { pcLoadIndex(); });
   }
+  const pcSearchPriceBtn = document.getElementById("pcSearchPrice");
+  if (pcSearchPriceBtn) pcSearchPriceBtn.addEventListener("click", () => {
+    pcRunSearch(pcAddressEl ? pcAddressEl.value : "", { explicit: true });
+  });
+  const pcSearchPanelEl = document.getElementById("pcSearchPanel");
+  if (pcSearchPanelEl) pcSearchPanelEl.addEventListener("click", e => {
+    const btn = e.target.closest(".pc-search-item");
+    if (!btn) return;
+    const hit = pcSearch.lastHits[Number(btn.dataset.idx)];
+    if (hit) pcApplyHit(hit);
+  });
   const pcCopyAddressBtn = document.getElementById("pcCopyAddress");
   if (pcCopyAddressBtn) pcCopyAddressBtn.addEventListener("click", async () => {
     const addr = String(state.hAddress || "").trim();
@@ -4415,6 +4470,386 @@ ${paperHtml}
     if (ok) showToast("판정 결과를 복사했어요. 카톡에 그대로 붙여 넣으세요.");
     else showToast("복사가 안 돼요. 다시 한 번 눌러 주세요");
   });
+
+  /* =====================  2026 공시가격 주소 자동검색 (국토교통부 공동주택 공시가격)  ===================== */
+  // 자료: 국토교통부_주택 공시가격 정보(2026.1.1 기준) — 아파트·연립·다세대 호별 15,851,336건 · 법정동 5,524곳
+  // 구성: data/price2026/index.json (법정동 목록) + data/price2026/bjd/<법정동코드>.json.gz (gzip 샤드)
+  const PRICE_DATA_BASES = ["data/price2026/", "https://talkwithkim-cmd.github.io/loan-assistant/data/price2026/"];
+  const PC_DEFAULT_STATUS = "주소(동·번지·단지명·호수)를 넣으면 <strong>2026.1.1 공시가격</strong>을 찾아드려요 · 아파트·연립·다세대";
+  const pcSearch = {
+    base: null, index: null, indexPromise: null, bjdInfo: null,
+    shardCache: new Map(), shardOrder: [],
+    timer: null, seq: 0, lastHits: [], pending: false
+  };
+
+  function pcNorm(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "")
+      .replace(/특별자치시|특별자치도|특별시|광역시/g, "")
+      .replace(/시/g, "");
+  }
+
+  function pcSetStatus(html, cls) {
+    const status = document.getElementById("pcSearchStatus");
+    if (!status) return;
+    status.className = "pc-search-status" + (cls ? " " + cls : "");
+    status.innerHTML = html;
+  }
+
+  function pcResetSearchUI() {
+    pcSearch.seq++;
+    pcSearch.lastHits = [];
+    const panel = document.getElementById("pcSearchPanel");
+    if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
+    pcSetStatus(PC_DEFAULT_STATUS, "");
+  }
+
+  function pcOnAddressEdited() {
+    pcSearch.seq++;
+    pcSearch.lastHits = [];
+    const panel = document.getElementById("pcSearchPanel");
+    if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
+    pcSetStatus(PC_DEFAULT_STATUS, "");
+    if (pcSearch.timer) clearTimeout(pcSearch.timer);
+    const q = pcAddressEl ? pcAddressEl.value.trim() : "";
+    if (q.length >= 4) {
+      pcSearch.timer = setTimeout(() => {
+        if (document.activeElement === pcAddressEl) pcRunSearch(pcAddressEl.value, { explicit: false });
+      }, 550);
+    }
+  }
+
+  function pcLoadIndex() {
+    if (pcSearch.index) return Promise.resolve(pcSearch.index);
+    if (pcSearch.indexPromise) return pcSearch.indexPromise;
+    pcSearch.indexPromise = (async () => {
+      for (const base of PRICE_DATA_BASES) {
+        try {
+          const res = await fetch(base + "index.json", { credentials: "omit" });
+          if (!res || !res.ok) continue;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.bjd)) continue;
+          const info = new Map();
+          data.bjd.forEach(row => {
+            const code = row[0], name = row[1];
+            const parts = String(name).split(" ");
+            const dong = parts[parts.length - 1];
+            const mid = parts.slice(1, -1).join("");
+            const multi = parts.length >= 3;
+            info.set(code, {
+              code, name, dong, code5: code.slice(0, 5),
+              alias: pcNorm(mid + dong), dongNorm: pcNorm(dong),
+              sidoNorm: pcNorm(parts[0] || ""),
+              sggNorm: pcNorm(multi ? (parts[1] || "") : (parts[0] || ""))
+            });
+          });
+          pcSearch.base = base; pcSearch.index = data; pcSearch.bjdInfo = info;
+          return data;
+        } catch (e) { /* 다음 주소 시도 */ }
+      }
+      return null;
+    })().finally(() => { pcSearch.indexPromise = null; });
+    return pcSearch.indexPromise;
+  }
+
+  async function pcParseGzBuffer(buf) {
+    const u8 = new Uint8Array(buf);
+    if (u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
+      if (typeof DecompressionStream !== "function") throw new Error("decompress-unsupported");
+      const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return JSON.parse(await new Response(stream).text());
+    }
+    return JSON.parse(new TextDecoder("utf-8").decode(buf));
+  }
+
+  function pcLoadShard(code) {
+    if (pcSearch.shardCache.has(code)) return pcSearch.shardCache.get(code);
+    const p = (async () => {
+      const base = pcSearch.base || PRICE_DATA_BASES[0];
+      const res = await fetch(base + "bjd/" + code + ".json.gz", { credentials: "omit" });
+      if (!res || !res.ok) throw new Error("shard " + (res ? res.status : "err"));
+      return pcParseGzBuffer(await res.arrayBuffer());
+    })();
+    pcSearch.shardCache.set(code, p);
+    pcSearch.shardOrder.push(code);
+    while (pcSearch.shardOrder.length > 8) {
+      const old = pcSearch.shardOrder.shift();
+      if (old !== code) pcSearch.shardCache.delete(old);
+    }
+    p.catch(() => { pcSearch.shardCache.delete(code); });
+    return p;
+  }
+
+  // 도로명 색인: 시군구(법정동코드 앞 5자리)별 {도로명: [[법정동코드, 번지], ...]}
+  function pcLoadRoadIndex(code5) {
+    if (!pcSearch.roadCache) pcSearch.roadCache = new Map();
+    if (pcSearch.roadCache.has(code5)) return pcSearch.roadCache.get(code5);
+    const p = (async () => {
+      const base = pcSearch.base || PRICE_DATA_BASES[0];
+      const res = await fetch(base + "road/" + code5 + ".json.gz", { credentials: "omit" });
+      if (!res || !res.ok) return null;
+      return pcParseGzBuffer(await res.arrayBuffer());
+    })();
+    pcSearch.roadCache.set(code5, p);
+    p.catch(() => { pcSearch.roadCache.delete(code5); });
+    return p;
+  }
+
+  // 동 이름 없이 '시·군·구 + 도로명'만 입력한 경우 시군구 후보 찾기
+  function pcFindSggCodes(qRaw) {
+    const q = pcNorm(qRaw);
+    const seen = new Set();
+    const withSido = [], anySgg = [];
+    for (const info of pcSearch.bjdInfo.values()) {
+      if (!info.sggNorm || info.sggNorm.length < 2 || !q.includes(info.sggNorm)) continue;
+      if (seen.has(info.code5)) continue;
+      seen.add(info.code5);
+      if (info.sidoNorm && q.includes(info.sidoNorm)) withSido.push(info.code5);
+      else anySgg.push(info.code5);
+    }
+    return withSido.length ? withSido : anySgg;
+  }
+
+  function pcFindBjds(qRaw) {
+    const q = pcNorm(qRaw);
+    const strong = [], weak = [];
+    if (!q || !pcSearch.bjdInfo) return { strong, weak };
+    for (const info of pcSearch.bjdInfo.values()) {
+      if (info.alias && info.alias.length >= 2 && q.includes(info.alias)) strong.push(info.code);
+      else if (info.dongNorm && info.dongNorm.length >= 2 && q.includes(info.dongNorm)) weak.push(info.code);
+    }
+    return { strong, weak };
+  }
+
+  function pcHasNumToken(hay, token) {
+    if (!token) return false;
+    let i = hay.indexOf(token);
+    while (i >= 0) {
+      const before = i > 0 ? hay.charAt(i - 1) : "";
+      const after1 = hay.charAt(i + token.length);
+      const after2 = hay.charAt(i + token.length + 1);
+      const badBefore = /[0-9]/.test(before) || (before === "-" && /[0-9]/.test(hay.charAt(i - 2)));
+      const badAfter = /[0-9]/.test(after1) || (after1 === "-" && /[0-9]/.test(after2));
+      if (!badBefore && !badAfter) return true;
+      i = hay.indexOf(token, i + 1);
+    }
+    return false;
+  }
+
+  const PC_GENERIC_WORDS = ["아파트", "빌라", "주택", "단지", "호수", "공동주택", "연립", "다세대"];
+
+  // 한 법정동 샤드에서 주소(query)에 맞는 단지·호를 찾는다
+  function pcSearchShard(shard, qRaw, qKo, qLoose) {
+    const hits = [];
+    const shardNameNorm = pcNorm(shard.n || "");
+    const words = String(qRaw || "").toLowerCase().split(/[\s,]+/)
+      .filter(w => w.length >= 2 && !/^[0-9-]+$/.test(w))
+      .filter(w => {
+        const nw = pcNorm(w);
+        if (nw.length < 2 || PC_GENERIC_WORDS.indexOf(nw) >= 0) return false;
+        return !shardNameNorm.includes(nw);   // 시·군·구·동 이름은 단지명 부분검색에서 제외
+      });
+    const nums = String(qRaw || "").match(/\d+(?:-\d+)?/g) || [];
+    for (const g of shard.g) {
+      const name = g[0] || "", road = g[1] || "", noRaw = g[2] || "";
+      const no = noRaw.toLowerCase();
+      const units = g[3] || [];
+      if (!units.length) continue;
+      let score = 0;
+      const nName = pcNorm(name);
+      if (nName.length >= 2 && qKo.includes(nName)) score += 1000 + Math.min(nName.length, 30);
+      const nRoad = pcNorm(road);
+      const roadWords = road.split(" ").filter(Boolean);
+      const roadCore = pcNorm(roadWords.slice(1).join(""));
+      const roadTail = pcNorm(roadWords.slice(2).join(""));
+      if (nRoad.length >= 4 && qKo.includes(nRoad)) score += 700;
+      else if (roadCore.length >= 4 && qKo.includes(roadCore)) score += 700;
+      else if (roadTail.length >= 4 && qKo.includes(roadTail)) score += 600;
+      if (!score && words.length) {
+        // 단지명 일부만 입력한 경우 (예: "남경" → "남경빌라")
+        for (const w of words) {
+          const nw = pcNorm(w);
+          if (nName.includes(nw)) score += 120 + Math.min(nw.length, 20);
+        }
+      }
+      if (no && pcHasNumToken(qLoose, no)) score += 400;
+      if (!score) continue;
+      // 호수 추출: 번지·도로명 번호를 뺀 나머지 숫자 토큰
+      let hoTokens = nums.filter(t => t !== no);
+      const roadNoM = road.match(/(\d+(?:-\d+)?)\s*$/);
+      if (roadNoM) hoTokens = hoTokens.filter(t => t !== roadNoM[1]);
+      let picked = [];
+      if (hoTokens.length) {
+        picked = units.filter(u => {
+          const ho = String(u[1]).toLowerCase().replace(/\s+/g, "");
+          return hoTokens.some(t => ho === t || ho === t + "호" || ho.indexOf(t) === 0 || ho.includes(t));
+        });
+      }
+      if (!picked.length) picked = units;
+      picked.slice(0, 12).forEach(u => {
+        hits.push({
+          code: shard.c, name: shard.n, complex: name, road, no: noRaw,
+          dongName: u[0] || "", ho: String(u[1] || ""), area: u[2], price: Number(u[3]) || 0,
+          score: score
+        });
+      });
+    }
+    return hits;
+  }
+
+  function pcAddrFull(h) {
+    const parts = String(h.name || "").split(" ");
+    const short = parts.length > 1 ? parts.slice(1).join(" ") : h.name;
+    const tail = [h.no, h.complex, h.dongName ? h.dongName + "동" : "", h.ho ? h.ho + "호" : ""].filter(Boolean).join(" ");
+    return (short + " " + tail).replace(/\s+/g, " ").trim();
+  }
+
+  function pcShowNote(html, statusText) {
+    const panel = document.getElementById("pcSearchPanel");
+    if (panel) {
+      panel.innerHTML = `<div class="pc-search-note">🔍 <b>2026 공시가격 자동검색에서 찾지 못했어요.</b><br>${html}<br>이 자료에는 <b>아파트·연립·다세대</b>만 있어요. <b>단독·다가구·오피스텔·신축</b>은 아래 <b>KB시세 검색 ↗</b>·<b>부동산공시가격알리미 ↗</b>에서 확인해 주세요.</div>`;
+      panel.classList.remove("hidden");
+    }
+    pcSetStatus(statusText || "찾지 못했어요 — 아래 안내를 확인해 주세요.", "warn");
+  }
+
+  function pcRenderResults(hits) {
+    const panel = document.getElementById("pcSearchPanel");
+    if (!panel) return;
+    const shown = hits.slice(0, 30);
+    panel.innerHTML = shown.map((h, i) => {
+      const title = esc(`${h.complex}${h.dongName ? " " + h.dongName + "동" : ""} ${h.ho}호`);
+      const sub = esc(`${h.name} ${h.no} · 전용 ${h.area}㎡ · ${h.price.toLocaleString("ko-KR")}원 (2026.1.1 기준)`);
+      return `<button type="button" class="pc-search-item" role="option" data-idx="${i}">` +
+        `<span class="pc-si-title"><span>${title}</span><span class="pc-si-price">${esc(fmtMan(h.price / 10000))}</span></span>` +
+        `<span class="pc-si-sub">${sub}</span></button>`;
+    }).join("");
+    panel.classList.remove("hidden");
+    const more = hits.length > shown.length ? ` · 상위 30건만 보여요(다른 ${hits.length - shown.length}건은 주소를 더 구체적으로)` : "";
+    pcSetStatus(`🔎 2026.1.1 공시가격 <strong>${hits.length}건</strong>을 찾았어요 — 하나를 누르면 공시가격이 입력돼요${more}`, "");
+  }
+
+  function pcApplyHit(h) {
+    const addr = pcAddrFull(h);
+    const man = Math.round((h.price / 10000) * 100) / 100;
+    state.hAddress = addr;
+    state.hPublic = man;
+    if (pcAddressEl) pcAddressEl.value = addr;
+    const pubEl = document.getElementById("hPublic");
+    if (pubEl) pubEl.value = man;
+    saveState();
+    recomputeAll();
+    pcSearch.seq++;
+    pcSearch.lastHits = [];
+    const panel = document.getElementById("pcSearchPanel");
+    if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
+    pcSetStatus(`✅ 2026.1.1 공시가격 <strong>${esc(fmtMan(man))}</strong>을 입력했어요 · ${esc(addr)}`, "ok");
+    showToast("2026.1.1 공시가격을 입력했어요");
+  }
+
+  async function pcRunSearch(qRaw, opts) {
+    const explicit = !!(opts && opts.explicit);
+    const q = String(qRaw || "").trim();
+    if (q.length < 2) {
+      if (explicit) pcSetStatus("주소를 먼저 입력해 주세요. 예: 성남시 중원구 은행동 1379-2 남경빌라 101호", "warn");
+      return;
+    }
+    const seq = ++pcSearch.seq;
+    const searchBtn = document.getElementById("pcSearchPrice");
+    if (!pcSearch.index) {
+      pcSetStatus("2026 공시가격 자료를 불러오는 중…", "");
+      const idx = await pcLoadIndex();
+      if (seq !== pcSearch.seq) return;
+      if (!idx) {
+        const panel = document.getElementById("pcSearchPanel");
+        if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
+        if (explicit) pcSetStatus("공시가격 자동검색 자료를 불러오지 못했어요. 인터넷 연결을 확인하거나 아래 <b>부동산공시가격알리미</b>에서 확인해 주세요.", "warn");
+        else pcSetStatus(PC_DEFAULT_STATUS, "");
+        return;
+      }
+    }
+    const found = pcFindBjds(q);
+    let codes = found.strong.length ? found.strong.slice(0, 6) : found.weak.slice(0, 8);
+    if (!codes.length) {
+      // 동 이름이 없으면 도로명(시·군·구 + 도로명 + 번지)으로 찾아 본다
+      const qKo0 = pcNorm(q);
+      const sggs = pcFindSggCodes(q);
+      if (sggs.length) {
+        pcSetStatus("공시가격을 찾는 중…", "");
+        const roadIdxs = await Promise.all(sggs.slice(0, 6).map(c5 => pcLoadRoadIndex(c5).catch(() => null)));
+        if (seq !== pcSearch.seq) return;
+        const wantNums = q.match(/\d+(?:-\d+)?/g) || [];
+        const codeList = [];
+        roadIdxs.filter(Boolean).forEach(ri => {
+          const roads = (ri && ri.r) || {};
+          for (const rn of Object.keys(roads)) {
+            const rnn = pcNorm(rn);
+            if (rnn.length < 2 || !qKo0.includes(rnn)) continue;
+            for (const pair of roads[rn]) {
+              const no = String(pair[1]);
+              if (wantNums.length && !wantNums.some(t => t === no || no.indexOf(t + "-") === 0 || t.indexOf(no + "-") === 0)) continue;
+              if (codeList.indexOf(pair[0]) < 0) codeList.push(pair[0]);
+            }
+          }
+        });
+        if (!codeList.length) {
+          if (explicit) pcShowNote("입력한 시·군·구 안에서 그 동 이름·도로명·번지를 찾지 못했어요. 동 이름(예: 은행동)을 함께 넣거나 주소를 다시 확인해 주세요.");
+          else pcSetStatus(PC_DEFAULT_STATUS, "");
+          return;
+        }
+        codes = codeList.slice(0, 5);
+      }
+    }
+    if (!codes.length) {
+      if (explicit) pcShowNote("동 이름을 찾지 못했어요 — 예: <b>성남시 중원구 은행동 1379-2 남경빌라 101호</b>처럼 법정동(동·리) 이름을 함께 넣어 주세요.");
+      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      return;
+    }
+    if (!found.strong.length && !found.weak.length && codes.length > 5) {
+      if (explicit) pcShowNote("같은 동 이름이 여러 곳에 있어요 — <b>시·군·구</b>까지 함께 넣어 주세요.");
+      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      return;
+    }
+    if (found.weak.length > 8 && !found.strong.length) {
+      if (explicit) pcShowNote("같은 동 이름이 여러 곳에 있어요 — <b>시·군·구</b>까지 함께 넣어 주세요.");
+      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      return;
+    }
+    if (searchBtn) searchBtn.disabled = true;
+    pcSetStatus("공시가격을 찾는 중…", "");
+    let shards;
+    try {
+      shards = await Promise.all(codes.map(c => pcLoadShard(c).catch(() => null)));
+    } finally {
+      if (searchBtn) searchBtn.disabled = false;
+    }
+    if (seq !== pcSearch.seq) return;
+    const okShards = shards.filter(Boolean);
+    if (!okShards.length) {
+      if (explicit) pcShowNote("공시가격 자료를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      return;
+    }
+    const qKo = pcNorm(q);
+    const qLoose = q.toLowerCase().replace(/\s+/g, "");
+    let hits = [];
+    okShards.forEach(sh => { hits = hits.concat(pcSearchShard(sh, q, qKo, qLoose)); });
+    if (!hits.length) {
+      if (explicit) pcShowNote("주소·번지·단지명·호수를 다시 확인해 주세요. 입력한 동 안에서 이 단지·번지를 찾지 못했어요.");
+      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      return;
+    }
+    hits.sort((a, b) => (b.score - a.score) || String(a.complex).localeCompare(String(b.complex), "ko") || String(a.ho).localeCompare(String(b.ho), "ko", { numeric: true }));
+    if (hits[0].score >= 1000) hits = hits.filter(h => h.score >= 600);
+    const seen = new Set();
+    hits = hits.filter(h => {
+      const k = h.code + "|" + h.complex + "|" + h.no + "|" + h.dongName + "|" + h.ho + "|" + h.price;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    pcSearch.lastHits = hits;
+    pcRenderResults(hits);
+  }
 
   document.getElementById("openPriceCheckBtn").addEventListener("click", () => {
     const d = document.getElementById("priceCheckCalc");
