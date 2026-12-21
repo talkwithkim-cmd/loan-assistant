@@ -1273,6 +1273,44 @@
   .pc-si-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--text-sub); line-height: 1.45; word-break: keep-all; }
   .pc-search-note { padding: 9px 11px; font-size: 11.5px; line-height: 1.55; color: var(--text-sub); word-break: keep-all; }
   .pc-search-note b { color: var(--text); }
+  /* 건축물대장 요약 · 최근 지역 실거래가 요약 (Cloudflare Worker 중계) */
+  .hu-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .hu-panel { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); min-width: 0; }
+  .hu-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+  .hu-panel-title { font-size: 12.5px; font-weight: 800; line-height: 1.4; color: var(--text); word-break: keep-all; }
+  .hu-panel-src { font-size: 10.5px; line-height: 1.4; color: var(--text-muted); word-break: keep-all; }
+  .hu-msg { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+  .hu-msg.hu-loading { color: var(--text-muted); }
+  .hu-retry { margin-left: 6px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .hu-facts { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 7px; }
+  .hu-fact { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; padding: 3px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 11.5px; line-height: 1.45; }
+  .hu-fact-k { flex: 0 0 auto; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+  .hu-fact-v { min-width: 0; font-weight: 700; color: var(--text); word-break: keep-all; }
+  .hu-note { margin-top: 7px; font-size: 11px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+  .hu-note a { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .hu-violation b { color: var(--amber); }
+  .hu-trade-main { margin-top: 7px; font-size: 12px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+  .hu-trade-main b { color: var(--navy); font-weight: 800; }
+  .hu-trade-count { font-weight: 800; color: var(--text); }
+  .hu-trade-cancel { font-size: 10.5px; color: var(--text-muted); }
+  .hu-trade-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; font-size: 11.5px; line-height: 1.5; }
+  .hu-stat { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; }
+  .hu-stat-k { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+  .hu-stat b { font-weight: 700; color: var(--text); }
+  .hu-trade-dong { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+  .hu-trade-dong b { color: var(--text); font-weight: 700; }
+  .hu-trade-sample { font-size: 10.5px; color: var(--text-muted); }
+  .hu-deals { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .hu-deal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 2px 7px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+  .hu-deal.match { border-color: var(--emerald); background: var(--emerald-soft); }
+  .hu-deal-date { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .hu-deal-body { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; }
+  .hu-deal-name { font-size: 12px; font-weight: 700; color: var(--text); word-break: keep-all; }
+  .hu-deal-meta { font-size: 10.5px; color: var(--text-muted); word-break: keep-all; }
+  .hu-deal-amt { font-size: 12px; font-weight: 800; color: var(--navy); text-align: right; white-space: nowrap; }
+  .hu-deal.match .hu-deal-amt { color: var(--emerald); }
+  .hu-deal-badge { font-style: normal; font-size: 10px; font-weight: 700; color: var(--emerald); background: var(--surface); border: 1px solid var(--emerald); border-radius: 999px; padding: 0 5px; white-space: nowrap; }
+  .hu-trade-foot { color: var(--text-muted); font-size: 10.5px; }
   .region-grid {
     display: flex;
     flex-wrap: wrap;
@@ -2471,6 +2509,12 @@
           <div class="price-tiles" id="hResultTiles"></div>
           <div class="fee-compare" id="hCompare">주택 유형에 맞는 가격을 입력하면 HUG · HF · SGI 판정이 바로 나와요.</div>
 
+          <!-- 건축물대장 요약 · 최근 지역 실거래가 요약 (Cloudflare Worker 중계 · 공시가격 주소 선택 후 비동기 표시) -->
+          <div class="hu-wrap hidden" id="huSummaryWrap" aria-live="polite">
+            <section class="hu-panel hidden" id="huBuildingPanel" aria-label="건축물대장 요약"></section>
+            <section class="hu-panel hidden" id="huTradePanel" aria-label="최근 지역 실거래가 요약"></section>
+          </div>
+
           <details class="dsr-guide" id="priceRuleGuide">
             <summary>❓ 기관별 주택가격 산정 기준 · 계산식 보기</summary>
             <div class="dsr-guide-body">
@@ -3045,6 +3089,7 @@
     saveState();
     recomputeAll();
     pcResetSearchUI();
+    huClear();
     showToast("주택가격 판정 입력값을 초기화했어요");
   }
 
@@ -4509,6 +4554,7 @@ ${paperHtml}
     const panel = document.getElementById("pcSearchPanel");
     if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
     pcSetStatus(PC_DEFAULT_STATUS, "");
+    huClear();
     if (pcSearch.timer) clearTimeout(pcSearch.timer);
     const q = pcAddressEl ? pcAddressEl.value.trim() : "";
     if (q.length >= 4) {
@@ -4744,6 +4790,7 @@ ${paperHtml}
     if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
     pcSetStatus(`✅ 2026.1.1 공시가격 <strong>${esc(fmtMan(man))}</strong>을 입력했어요 · ${esc(addr)}`, "ok");
     showToast("2026.1.1 공시가격을 입력했어요");
+    huLookup(h);
   }
 
   async function pcRunSearch(qRaw, opts) {
@@ -4850,6 +4897,272 @@ ${paperHtml}
     pcSearch.lastHits = hits;
     pcRenderResults(hits);
   }
+
+  /* =====================  건축물대장 · 최근 지역 실거래가 요약 (Cloudflare Worker 무료 중계)  ===================== */
+  // Worker: work/loan-service/worker/worker.js → https://loan-assistant-api.talkwithkim.workers.dev
+  //  - /api/building : 국토교통부 건축HUB 건축물대장(15134735) 표제부 + 전유부
+  //  - /api/trade    : 국토교통부 실거래가 4종(아파트·연립다세대·오피스텔·단독/다가구) 최근 3개월
+  // 공시가격 자동검색에서 주소를 고른 뒤에만 호출하고, 실패·오프라인·지연이어도 공시가격·보증 판정은 그대로 동작한다.
+  const HU_API_BASE = "https://loan-assistant-api.talkwithkim.workers.dev";
+  const HU_TIMEOUT_MS = 15000;
+  const huState = { hit: null, lookupSeq: 0, tradeSeq: 0, controllers: new Set() };
+
+  function huAbortAll() {
+    huState.controllers.forEach(c => { try { c.abort(); } catch (e) {} });
+    huState.controllers.clear();
+  }
+
+  async function huFetchJson(url) {
+    let timer = null, ctrl = null;
+    try { ctrl = typeof AbortController === "function" ? new AbortController() : null; } catch (e) { ctrl = null; }
+    if (ctrl) {
+      huState.controllers.add(ctrl);
+      timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, HU_TIMEOUT_MS);
+    }
+    try {
+      const res = await fetch(url, { credentials: "omit", signal: ctrl ? ctrl.signal : undefined });
+      if (!res || !res.ok) throw new Error("http " + (res ? res.status : "err"));
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (ctrl) huState.controllers.delete(ctrl);
+    }
+  }
+
+  function huDongOf(hit) {
+    const parts = String((hit && hit.name) || "").split(/\s+/).filter(Boolean);
+    return parts.length ? parts[parts.length - 1] : "";
+  }
+  function huSigunguOf(hit) {
+    const parts = String((hit && hit.name) || "").split(/\s+/).filter(Boolean);
+    return parts.length > 1 ? parts.slice(1, -1).join(" ") : "";
+  }
+  // '1379-2' → { bun: '1379', ji: '2', platGbCd: '0' } · '산12-3' → 대지구분 1(산)
+  function huParseLot(noRaw) {
+    let s = String(noRaw == null ? "" : noRaw).trim();
+    let platGbCd = "0";
+    if (/^산\s*/.test(s)) { platGbCd = "1"; s = s.replace(/^산\s*/, ""); }
+    const m = s.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) return null;
+    return { bun: m[1], ji: m[2] || "0", platGbCd: platGbCd };
+  }
+  function huBuildingUrl(hit) {
+    const code = String((hit && hit.code) || "");
+    const lot = huParseLot(hit && hit.no);
+    if (!/^\d{10}$/.test(code) || !lot) return null;
+    const q = new URLSearchParams({ sigunguCd: code.slice(0, 5), bjdongCd: code.slice(5, 10), bun: lot.bun, ji: lot.ji });
+    if (lot.platGbCd !== "0") q.set("platGbCd", lot.platGbCd);
+    return HU_API_BASE + "/api/building?" + q.toString();
+  }
+  function huTradeUrl(hit) {
+    const code = String((hit && hit.code) || "");
+    if (!/^\d{10}$/.test(code)) return null;
+    const type = ["apt", "villa", "officetel", "house"].indexOf(state.hType) >= 0 ? state.hType : "apt";
+    const q = new URLSearchParams({ type: type, lawdCd: code.slice(0, 5), limit: "100" });
+    return HU_API_BASE + "/api/trade?" + q.toString();
+  }
+  function huPanelHead(title, sub) {
+    return `<div class="hu-panel-head"><span class="hu-panel-title">${title}</span>` +
+      (sub ? `<span class="hu-panel-src">${esc(sub)}</span>` : "") + `</div>`;
+  }
+  function huLoadingHtml(title) {
+    return huPanelHead(title, "") + `<div class="hu-msg hu-loading">불러오는 중…</div>`;
+  }
+  function huSetPanel(id, html) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = html;
+    el.classList.remove("hidden");
+    const wrap = document.getElementById("huSummaryWrap");
+    if (wrap) wrap.classList.remove("hidden");
+  }
+  function huClear() {
+    huState.lookupSeq++;
+    huState.tradeSeq++;
+    huAbortAll();
+    huState.hit = null;
+    const wrap = document.getElementById("huSummaryWrap");
+    if (wrap) wrap.classList.add("hidden");
+    ["huBuildingPanel", "huTradePanel"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+    });
+  }
+  function huNum(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+  function huAreaTxt(n) { return n == null ? "" : (Math.round(n * 100) / 100).toLocaleString("ko-KR") + "㎡"; }
+
+  function huRenderBuilding(data, hit) {
+    const title = "🏢 건축물대장 요약";
+    if (!data || !data.ok) {
+      huSetPanel("huBuildingPanel", huPanelHead(title, "") +
+        `<div class="hu-msg">건축물대장을 불러오지 못했어요.<button type="button" class="hu-retry" data-hu-retry="1">↻ 다시 시도</button></div>`);
+      return;
+    }
+    if (!data.found || !data.building) {
+      huSetPanel("huBuildingPanel", huPanelHead(title, "국토교통부 건축HUB") +
+        `<div class="hu-msg">이 번지의 건축물대장을 찾지 못했어요. 지번·번지를 확인해 주세요.</div>`);
+      return;
+    }
+    const b = data.building || {};
+    const sm = data.summary || {};
+    const units = Array.isArray(data.units) ? data.units : [];
+    const useTxt = b.mainUse ? (b.mainUse + (b.detailUse && b.detailUse !== b.mainUse ? " · " + b.detailUse : "")) : "—";
+    const hh = huNum(b.households);
+    const hhTxt = hh && hh > 0 ? hh.toLocaleString("ko-KR") + "세대" : "—";
+    const ho = String((hit && hit.ho) || "").replace(/\s+/g, "");
+    let picked = null;
+    if (ho) picked = units.find(u => String(u.ho || "").replace(/\s+/g, "").indexOf(ho) >= 0) || null;
+    let areaTxt = "—";
+    if (picked && huNum(picked.exclusiveArea) != null) areaTxt = huAreaTxt(huNum(picked.exclusiveArea));
+    else if (huNum(sm.exclusiveAreaMin) != null && huNum(sm.exclusiveAreaMax) != null) {
+      const aMin = huNum(sm.exclusiveAreaMin), aMax = huNum(sm.exclusiveAreaMax);
+      areaTxt = aMin === aMax ? huAreaTxt(aMin) : huAreaTxt(aMin) + "~" + huAreaTxt(aMax);
+    }
+    const facts = [["주용도", useTxt], ["세대수", hhTxt], ["전용면적", areaTxt], ["사용승인일", b.useApprovalDate || "—"]];
+    huSetPanel("huBuildingPanel", huPanelHead(title, "국토교통부 건축HUB") +
+      `<div class="hu-facts">` + facts.map(f =>
+        `<span class="hu-fact"><span class="hu-fact-k">${esc(f[0])}</span><span class="hu-fact-v">${esc(f[1])}</span></span>`
+      ).join("") + `</div>` +
+      `<div class="hu-note hu-violation">⚠️ 위반건축물 <b>무료 API 확인 불가</b> · ` +
+      `<a href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24</a> / ` +
+      `<a href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터</a>에서 확인 필요</div>`);
+  }
+
+  function huMonthsTxt(months) {
+    if (!Array.isArray(months) || !months.length) return "";
+    const sorted = months.slice().sort();
+    const a = String(sorted[0]), b = String(sorted[sorted.length - 1]);
+    if (a === b) return a.slice(0, 4) + "." + a.slice(4, 6);
+    if (a.slice(0, 4) === b.slice(0, 4)) return a.slice(0, 4) + "." + a.slice(4, 6) + "~" + b.slice(4, 6);
+    return a.slice(0, 4) + "." + a.slice(4, 6) + "~" + b.slice(0, 4) + "." + b.slice(4, 6);
+  }
+  function huNormComplex(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/\([^)]*\)/g, "").replace(/[\s\-–_.,·]/g, "");
+  }
+  function huDealMatches(deal, hit) {
+    const dn = huNormComplex(deal && deal.name), cn = huNormComplex(hit && hit.complex);
+    if (dn.length >= 2 && cn.length >= 2 && (dn === cn || dn.indexOf(cn) >= 0 || cn.indexOf(dn) >= 0)) return true;
+    const hDong = huDongOf(hit), dDong = String((deal && deal.dong) || "").trim();
+    const hNo = String((hit && hit.no) || "").replace(/\s+/g, "");
+    const dJibun = String(deal && deal.jibun != null ? deal.jibun : "").replace(/\s+/g, "");
+    return !!(hDong && dDong && hDong === dDong && hNo && dJibun && hNo === dJibun);
+  }
+  function huFloorTxt(floor) {
+    const n = huNum(floor);
+    if (n == null) return "";
+    return n < 0 ? "지하 " + Math.abs(n) + "층" : n + "층";
+  }
+  function huRenderTrade(data, hit) {
+    const title = "📊 최근 지역 실거래가 요약";
+    if (!data || !data.ok) {
+      huSetPanel("huTradePanel", huPanelHead(title, "") +
+        `<div class="hu-msg">실거래가를 불러오지 못했어요.<button type="button" class="hu-retry" data-hu-retry="1">↻ 다시 시도</button></div>`);
+      return;
+    }
+    const sm = data.summary || {};
+    const monthsTxt = huMonthsTxt(data.months);
+    const typeLabel = data.typeLabel || "실거래";
+    const monthCount = Array.isArray(data.months) && data.months.length ? data.months.length : 3;
+    const sub = [(monthsTxt ? "최근 " + monthCount + "개월(" + monthsTxt + ")" : "최근 3개월"), typeLabel].join(" · ");
+    const count = huNum(sm.count) || 0;
+    const canceled = huNum(sm.canceledCount) || 0;
+    const sigungu = huSigunguOf(hit);
+    const dong = huDongOf(hit);
+    const head = huPanelHead(title, sub);
+    if (!count) {
+      huSetPanel("huTradePanel", head + `<div class="hu-msg">최근 3개월 ${esc(typeLabel)} 실거래가 없어요.${canceled ? " (해제 " + canceled + "건 제외)" : ""}</div>`);
+      return;
+    }
+    const avg = huNum(sm.averageManwon), mn = huNum(sm.minManwon), mx = huNum(sm.maxManwon);
+    let html = head;
+    html += `<div class="hu-trade-main"><b>${esc(sigungu || "해당 시군구")} ${esc(typeLabel)}</b> ` +
+      `<span class="hu-trade-count">${count.toLocaleString("ko-KR")}건</span>` +
+      (canceled ? ` <span class="hu-trade-cancel">해제 ${canceled}건 제외</span>` : "") + `</div>`;
+    html += `<div class="hu-trade-stats">` +
+      (avg != null ? `<span class="hu-stat"><span class="hu-stat-k">평균</span><b>${esc(fmtMan(avg))}</b></span>` : "") +
+      (mn != null && mx != null ? `<span class="hu-stat"><span class="hu-stat-k">최저~최고</span><b>${esc(fmtMan(mn))} ~ ${esc(fmtMan(mx))}</b></span>` : "") +
+      `</div>`;
+    const deals = Array.isArray(data.deals) ? data.deals : [];
+    const dongDeals = dong ? deals.filter(d => String(d.dong || "").trim() === dong) : [];
+    if (dong && dongDeals.length) {
+      const amts = dongDeals.map(d => huNum(d.amountManwon)).filter(v => v != null && v > 0);
+      if (amts.length) {
+        const dAvg = amts.reduce((a, b) => a + b, 0) / amts.length;
+        const dMin = Math.min.apply(null, amts), dMax = Math.max.apply(null, amts);
+        html += `<div class="hu-trade-dong">${esc(dong)} <b>${dongDeals.length}건</b> · 평균 <b>${esc(fmtMan(dAvg))}</b> · ${esc(fmtMan(dMin))} ~ ${esc(fmtMan(dMax))}` +
+          (deals.length < count ? ` <span class="hu-trade-sample">(최근 거래 ${deals.length}건 표본)</span>` : "") + `</div>`;
+      }
+    }
+    // 최근 거래 3건 — 단지명(또는 같은 동·번지)이 일치하면 앞에 두고 강조
+    const matched = deals.filter(d => huDealMatches(d, hit));
+    const shown = [];
+    matched.slice(0, 3).forEach(d => shown.push(d));
+    for (let i = 0; i < deals.length && shown.length < 3; i++) {
+      if (shown.indexOf(deals[i]) < 0) shown.push(deals[i]);
+    }
+    if (shown.length) {
+      html += `<ul class="hu-deals">` + shown.map(d => {
+        const isM = huDealMatches(d, hit);
+        const dt = String(d.dealDate || "");
+        const md = dt.match(/^\d{4}-(\d{2})-(\d{2})$/);
+        const dateTxt = md ? Number(md[1]) + "." + Number(md[2]) : dt;
+        const meta = [d.dong, huFloorTxt(d.floor), huNum(d.exclusiveArea) != null ? huAreaTxt(huNum(d.exclusiveArea)) : ""].filter(Boolean).join(" · ");
+        return `<li class="hu-deal${isM ? " match" : ""}">` +
+          `<span class="hu-deal-date mono">${esc(dateTxt)}</span>` +
+          `<span class="hu-deal-body"><span class="hu-deal-name">${esc(d.name || "단지명 없음")}${isM ? ` <em class="hu-deal-badge">📍 검색 단지</em>` : ""}</span>` +
+          `<span class="hu-deal-meta">${esc(meta)}</span></span>` +
+          `<span class="hu-deal-amt mono">${esc(fmtMan(huNum(d.amountManwon) || 0))}</span></li>`;
+      }).join("") + `</ul>`;
+    }
+    html += `<div class="hu-note hu-trade-foot">최근 거래 ${shown.length}건 표시 · 출처: 국토교통부 실거래가 (data.go.kr)</div>`;
+    huSetPanel("huTradePanel", html);
+  }
+
+  function huLookup(hit) {
+    if (!hit) return;
+    huAbortAll();
+    const seq = ++huState.lookupSeq;
+    const tseq = ++huState.tradeSeq;
+    huState.hit = hit;
+    const bUrl = huBuildingUrl(hit);
+    const tUrl = huTradeUrl(hit);
+    if (!bUrl && !tUrl) { huClear(); return; }
+    if (bUrl) huSetPanel("huBuildingPanel", huLoadingHtml("🏢 건축물대장 요약"));
+    if (tUrl) huSetPanel("huTradePanel", huLoadingHtml("📊 최근 지역 실거래가 요약"));
+    if (bUrl) {
+      huFetchJson(bUrl)
+        .then(d => { if (seq === huState.lookupSeq) huRenderBuilding(d, hit); })
+        .catch(() => { if (seq === huState.lookupSeq) huRenderBuilding(null, hit); });
+    }
+    if (tUrl) {
+      huFetchJson(tUrl)
+        .then(d => { if (seq === huState.lookupSeq && tseq === huState.tradeSeq) huRenderTrade(d, hit); })
+        .catch(() => { if (seq === huState.lookupSeq && tseq === huState.tradeSeq) huRenderTrade(null, hit); });
+    }
+  }
+
+  function huRefreshTrade() {
+    const hit = huState.hit;
+    if (!hit) return;
+    const tUrl = huTradeUrl(hit);
+    if (!tUrl) return;
+    const seq = huState.lookupSeq;
+    const tseq = ++huState.tradeSeq;
+    huSetPanel("huTradePanel", huLoadingHtml("📊 최근 지역 실거래가 요약"));
+    huFetchJson(tUrl)
+      .then(d => { if (seq === huState.lookupSeq && tseq === huState.tradeSeq) huRenderTrade(d, hit); })
+      .catch(() => { if (seq === huState.lookupSeq && tseq === huState.tradeSeq) huRenderTrade(null, hit); });
+  }
+
+  const huWrapEl = document.getElementById("huSummaryWrap");
+  if (huWrapEl) huWrapEl.addEventListener("click", e => {
+    if (!e.target.closest("[data-hu-retry]")) return;
+    if (huState.hit) huLookup(huState.hit);
+  });
+  const huTypeGroupEl = document.getElementById("hTypeGroup");
+  if (huTypeGroupEl) huTypeGroupEl.addEventListener("click", e => {
+    if (e.target.closest(".chip") && huState.hit) huRefreshTrade();
+  });
 
   document.getElementById("openPriceCheckBtn").addEventListener("click", () => {
     const d = document.getElementById("priceCheckCalc");
