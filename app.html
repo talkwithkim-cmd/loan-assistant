@@ -1204,6 +1204,43 @@
     margin-top: 5px;
     word-break: keep-all;
   }
+  /* 주택 주소 입력칸 · 복사 버튼 · 결과 상단 주소 칩 */
+  .price-address-row { display: flex; align-items: stretch; gap: 6px; }
+  .price-address-row .input-wrap { flex: 1 1 auto; min-width: 0; }
+  .price-address-row .price-copy-btn { flex: 0 0 auto; margin-top: 0; padding: 0 12px; border-radius: 10px; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .price-address-field .input-wrap input {
+    font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+  }
+  .price-address-field .input-wrap input::placeholder { color: var(--text-muted); font-weight: 500; opacity: 0.7; }
+  .price-link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .price-link-row .price-link-btn { margin-top: 0; }
+  .price-result-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+  .price-address-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 10px;
+    border-radius: 12px;
+    background: var(--navy-soft);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .price-address-chip span { min-width: 0; overflow-wrap: anywhere; }
+  .price-result-copy { margin-top: 0; margin-left: auto; font-family: inherit; cursor: pointer; }
   .region-grid {
     display: flex;
     flex-wrap: wrap;
@@ -2298,6 +2335,19 @@
       </summary>
       <div class="price-body">
         <div class="price-inputs">
+          <div class="field price-address-field">
+            <div class="field-label">
+              <span>주택 주소 · 동·호수</span>
+              <span class="field-hint">선택 · 복사해서 시세 검색에 붙여 넣기</span>
+            </div>
+            <div class="price-address-row">
+              <div class="input-wrap">
+                <input type="text" id="pcAddress" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="주택 주소 · 동·호수">
+              </div>
+              <button type="button" class="price-link-btn price-copy-btn" id="pcCopyAddress">주소 복사</button>
+            </div>
+          </div>
+
           <div class="field">
             <div class="field-label"><span>주택 유형</span><span class="field-hint">유형마다 인정하는 집값이 달라요</span></div>
             <div class="chip-group" id="hTypeGroup">
@@ -2317,7 +2367,10 @@
               <input type="number" id="hPublic" value="0" min="0" step="100">
               <span class="input-unit">만 원</span>
             </div>
-            <a class="price-link-btn" href="https://www.realtyprice.kr/notice/town/searchPastYear.htm" target="_blank" rel="noopener noreferrer">부동산공시가격알리미 ↗</a>
+            <div class="price-link-row">
+              <a class="price-link-btn" href="https://kbland.kr/" target="_blank" rel="noopener noreferrer">KB시세 검색 ↗</a>
+              <a class="price-link-btn" href="https://www.realtyprice.kr/notice/town/searchPastYear.htm" target="_blank" rel="noopener noreferrer">부동산공시가격알리미 ↗</a>
+            </div>
           </div>
 
           <div class="two-col field">
@@ -2376,6 +2429,10 @@
         </div>
 
         <div class="price-results">
+          <div class="price-result-bar">
+            <div class="price-address-chip hidden" id="hAddressChip">📍 <span id="hAddressChipText"></span></div>
+            <button type="button" class="price-link-btn price-result-copy" id="hCopyVerdict">📋 판정 결과 복사</button>
+          </div>
           <div class="price-tiles" id="hResultTiles"></div>
           <div class="fee-compare" id="hCompare">주택 유형에 맞는 가격을 입력하면 HUG · HF · SGI 판정이 바로 나와요.</div>
 
@@ -2855,6 +2912,7 @@
     gEcontract: false,
     gHfPref: false,
     // 기관별 주택가격 · 보증 가능 판정 (HUG · HF · SGI)
+    hAddress: "",
     hType: "apt",
     hPublic: 0,
     hKb: 0,
@@ -2876,7 +2934,7 @@
   const MORTGAGE_KEYS = ["region", "housing", "housePrice", "annualIncome", "rateType", "baseRate", "loanYears", "creditDebt", "otherDebt"];
   const JEONSE_KEYS = ["jRegion", "jHousing", "jDeposit", "jGuarantor", "jIncome", "jRate", "jExistingAnnual", "jCredit"];
   const GUARANTEE_KEYS = ["gType", "gPrice", "gDeposit", "gSenior", "gDays", "gDiscount", "gEcontract", "gHfPref"];
-  const PRICE_KEYS = ["hType", "hPublic", "hKb", "hDeal", "hAppr", "hSenior", "hDeposit", "hOtherDep"];
+  const PRICE_KEYS = ["hAddress", "hType", "hPublic", "hKb", "hDeal", "hAppr", "hSenior", "hDeposit", "hOtherDep"];
 
   function loadState() {
     // 앱을 새로 열 때(새로고침·재실행)는 손님별 상담 입력값을 모두 기본값으로 시작한다.
@@ -3567,6 +3625,86 @@
     return `산정 근거: ${r.basis} → 주택가격 ${fmtNum0(r.base)}만 원 × ${r.multPct}%${dedTxt}`;
   }
 
+  const H_TYPE_LABEL = { apt: "아파트", villa: "연립·다세대(빌라)", officetel: "오피스텔", house: "단독·다가구" };
+
+  function housingBadgeOf(r) {
+    if (r.status === "ok") return { cls: "ok", text: "✅ 가능" };
+    if (r.status === "over") return { cls: "over", text: `⚠️ 한도 초과 (${fmtMan1(r.short)} 부족)` };
+    if (r.status === "block") return { cls: "over", text: "⚠️ 선순위 초과 · 가입 불가" };
+    return { cls: "na", text: "값 입력 필요" };
+  }
+  function housingSubOf(r) {
+    if (r.status === "ok") return `전세보증금 ${fmtMan1(r.deposit)} 이내 — 보증 가능`;
+    if (r.status === "over") return `전세보증금 ${fmtMan1(r.deposit)}보다 ${fmtMan1(r.short)} 부족`;
+    if (r.status === "block") {
+      const label = r.type === "house" ? "근저당" : "선순위 채권";
+      return `${label} ${fmtMan1(r.senior)} > 산정 주택가격 60% (${fmtMan1(r.gate)})`;
+    }
+    if (r.base > 0 && r.deposit <= 0) return "전세보증금을 입력하세요";
+    return "가격 정보를 입력하면 한도가 계산돼요";
+  }
+
+  // 판정 결과를 카톡 전송용 텍스트로 만든다(주소·유형·입력값·기관별 한도·가능/초과 여부)
+  function housingVerdictText() {
+    const typeAll = ["apt", "villa", "officetel", "house"];
+    const type = typeAll.indexOf(state.hType) >= 0 ? state.hType : "apt";
+    const addr = String(state.hAddress || "").trim();
+    const manOr = (v, none) => (Number(v) > 0 ? fmtMan(Number(v)) : none);
+    const lines = [];
+    lines.push("🏠 기관별 주택가격 · 보증 가능 판정 (HUG · HF · SGI)");
+    if (addr) lines.push(`📍 ${addr}`);
+    lines.push(`주택 유형: ${H_TYPE_LABEL[type]}`);
+    lines.push("");
+    lines.push(`· 공시가격: ${manOr(state.hPublic, "미입력")}`);
+    lines.push(`· KB·부동산테크 시세: ${manOr(state.hKb, "미입력")}`);
+    lines.push(`· 최근 실거래가: ${manOr(state.hDeal, "미입력")}`);
+    lines.push(`· 감정평가액: ${manOr(state.hAppr, "미입력")}`);
+    lines.push(`· 선순위 채권(근저당): ${manOr(state.hSenior, "없음")}`);
+    if (type === "house") lines.push(`· 타 세입자 선순위 보증금: ${manOr(state.hOtherDep, "없음")}`);
+    lines.push(`· 전세보증금: ${manOr(state.hDeposit, "미입력")}`);
+    lines.push("");
+    const results = ["HUG", "HF", "SGI"].map(o => calcHousingPriceForOrg(type, o));
+    results.forEach(r => {
+      const b = housingBadgeOf(r);
+      const amount = r.status === "na" ? "—" : fmtMan1(r.limit);
+      lines.push(`· ${r.org} ${H_ORG_FULL[r.org]}: ${b.text} · 한도 ${amount}`);
+      if (r.status !== "na" || r.base > 0) lines.push(`  ${housingBasisLine(r)}`);
+    });
+    const cmpEl = document.getElementById("hCompare");
+    const cmpTxt = cmpEl ? cmpEl.textContent.trim() : "";
+    if (cmpTxt && cmpTxt.indexOf("주택 유형에 맞는") !== 0) lines.push(`▶ ${cmpTxt}`);
+    lines.push("");
+    lines.push("※ 2026년 각 기관 상품안내 기준 참고용 판정입니다.");
+    return lines.join("\n");
+  }
+
+  async function copyPlainText(text) {
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (err) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (err) { ok = false; }
+    }
+    return ok;
+  }
+
   function computeHousingVerdict() {
     const typeAll = ["apt", "villa", "officetel", "house"];
     const type = typeAll.indexOf(state.hType) >= 0 ? state.hType : "apt";
@@ -3590,6 +3728,14 @@
     const otherField = document.getElementById("hOtherDepField");
     if (otherField) otherField.classList.toggle("hidden", type !== "house");
 
+    const addr = String(state.hAddress || "").trim();
+    const addrChip = document.getElementById("hAddressChip");
+    const addrChipText = document.getElementById("hAddressChipText");
+    if (addrChip && addrChipText) {
+      addrChipText.textContent = addr;
+      addrChip.classList.toggle("hidden", !addr);
+    }
+
     const req = document.getElementById("hPublicReq");
     if (req) {
       const must = (type === "villa" || type === "house");
@@ -3605,27 +3751,10 @@
     const orgs = ["HUG", "HF", "SGI"];
     const results = orgs.map(o => calcHousingPriceForOrg(type, o));
 
-    const badgeOf = (r) => {
-      if (r.status === "ok") return { cls: "ok", text: "✅ 가능" };
-      if (r.status === "over") return { cls: "over", text: `⚠️ 한도 초과 (${fmtMan1(r.short)} 부족)` };
-      if (r.status === "block") return { cls: "over", text: "⚠️ 선순위 초과 · 가입 불가" };
-      return { cls: "na", text: "값 입력 필요" };
-    };
-    const subOf = (r) => {
-      if (r.status === "ok") return `전세보증금 ${fmtMan1(r.deposit)} 이내 — 보증 가능`;
-      if (r.status === "over") return `전세보증금 ${fmtMan1(r.deposit)}보다 ${fmtMan1(r.short)} 부족`;
-      if (r.status === "block") {
-        const label = r.type === "house" ? "근저당" : "선순위 채권";
-        return `${label} ${fmtMan1(r.senior)} > 산정 주택가격 60% (${fmtMan1(r.gate)})`;
-      }
-      if (r.base > 0 && r.deposit <= 0) return "전세보증금을 입력하세요";
-      return "가격 정보를 입력하면 한도가 계산돼요";
-    };
-
     const tiles = document.getElementById("hResultTiles");
     if (tiles) {
       tiles.innerHTML = results.map(r => {
-        const b = badgeOf(r);
+        const b = housingBadgeOf(r);
         const amountTxt = r.status === "na" ? "—" : fmtMan1(r.limit);
         return `
           <div class="price-tile ${r.org.toLowerCase()}" data-org="${r.org}">
@@ -3634,7 +3763,7 @@
               <span class="price-badge ${b.cls}">${b.text}</span>
             </div>
             <div class="price-amount mono${r.status === "na" ? " na" : ""}">${amountTxt}</div>
-            <div class="price-sub">${subOf(r)}</div>
+            <div class="price-sub">${housingSubOf(r)}</div>
             <div class="price-basis">${housingBasisLine(r)}</div>
           </div>`;
       }).join("");
@@ -4174,6 +4303,8 @@ ${paperHtml}
     ["housePrice", "annualIncome", "baseRate", "loanYears", "creditDebt", "otherDebt", "jDeposit", "jIncome", "jRate", "jExistingAnnual", "gPrice", "gDeposit", "gSenior", "gDays", "hPublic", "hKb", "hDeal", "hAppr", "hSenior", "hDeposit", "hOtherDep"].forEach(id => {
       document.getElementById(id).value = state[id];
     });
+    const pcAddressEl = document.getElementById("pcAddress");
+    if (pcAddressEl) pcAddressEl.value = state.hAddress || "";
     syncBasisUI();
     document.getElementById("gEcontract").checked = !!state.gEcontract;
     document.getElementById("gHfPref").checked = !!state.gHfPref;
@@ -4255,6 +4386,34 @@ ${paperHtml}
     saveState();
     recomputeAll();
     showToast("전세대출 보증금을 불러왔어요");
+  });
+
+  // ===== 주택 주소 입력칸 · 주소/판정 결과 복사 =====
+  const pcAddressEl = document.getElementById("pcAddress");
+  if (pcAddressEl) {
+    pcAddressEl.addEventListener("input", e => {
+      state.hAddress = e.target.value;
+      saveState();
+      recomputeAll();
+    });
+  }
+  const pcCopyAddressBtn = document.getElementById("pcCopyAddress");
+  if (pcCopyAddressBtn) pcCopyAddressBtn.addEventListener("click", async () => {
+    const addr = String(state.hAddress || "").trim();
+    if (!addr) {
+      showToast("주소를 먼저 입력해 주세요");
+      if (pcAddressEl) pcAddressEl.focus();
+      return;
+    }
+    const ok = await copyPlainText(addr);
+    if (ok) showToast("주소를 복사했어요. 알리미·KB시세에 붙여 넣으세요.");
+    else showToast("복사가 안 돼요. 주소칸을 길게 눌러 직접 복사해 주세요");
+  });
+  const hCopyVerdictBtn = document.getElementById("hCopyVerdict");
+  if (hCopyVerdictBtn) hCopyVerdictBtn.addEventListener("click", async () => {
+    const ok = await copyPlainText(housingVerdictText());
+    if (ok) showToast("판정 결과를 복사했어요. 카톡에 그대로 붙여 넣으세요.");
+    else showToast("복사가 안 돼요. 다시 한 번 눌러 주세요");
   });
 
   document.getElementById("openPriceCheckBtn").addEventListener("click", () => {
