@@ -4621,7 +4621,8 @@ ${paperHtml}
   const pcSearch = {
     base: null, index: null, indexPromise: null, bjdInfo: null,
     shardCache: new Map(), shardOrder: [],
-    timer: null, seq: 0, lastHits: [], pending: false
+    timer: null, seq: 0, lastHits: [], pending: false,
+    pickedAddr: "", pickedPrice: 0
   };
 
   function pcNorm(s) {
@@ -4637,9 +4638,16 @@ ${paperHtml}
     status.innerHTML = html;
   }
 
+  function pcCancelTimer() {
+    if (pcSearch.timer) { clearTimeout(pcSearch.timer); pcSearch.timer = null; }
+  }
+
   function pcResetSearchUI() {
     pcSearch.seq++;
     pcSearch.lastHits = [];
+    pcSearch.pickedAddr = "";
+    pcSearch.pickedPrice = 0;
+    pcCancelTimer();
     const panel = document.getElementById("pcSearchPanel");
     if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
     pcSetStatus(PC_DEFAULT_STATUS, "");
@@ -4652,11 +4660,28 @@ ${paperHtml}
     if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
     pcSetStatus(PC_DEFAULT_STATUS, "");
     huClear();
-    if (pcSearch.timer) clearTimeout(pcSearch.timer);
+    // 주소가 바뀌면 앞 주소에서 자동으로 채운 공시가격은 새 주소의 값이 아니므로 비운다.
+    // (사용자가 직접 고쳐 넣은 공시가격은 그대로 둔다)
+    if (pcSearch.pickedAddr && String(state.hAddress || "") !== pcSearch.pickedAddr) {
+      if (Number(state.hPublic) === Number(pcSearch.pickedPrice)) {
+        state.hPublic = 0;
+        const pubEl = document.getElementById("hPublic");
+        if (pubEl) pubEl.value = 0;
+        saveState();
+        recomputeAll();
+      }
+      pcSearch.pickedAddr = "";
+      pcSearch.pickedPrice = 0;
+    }
+    pcCancelTimer();
     const q = pcAddressEl ? pcAddressEl.value.trim() : "";
     if (q.length >= 4) {
+      // 타이핑을 멈추면 0.55초 뒤 자동검색. 입력칸에서 포커스가 빠져도(키보드 닫기 등) 계속 찾고,
+      // 그사이 주소가 바뀌었거나 결과를 골라 입력칸이 채워졌으면 건너뛴다.
       pcSearch.timer = setTimeout(() => {
-        if (document.activeElement === pcAddressEl) pcRunSearch(pcAddressEl.value, { explicit: false });
+        pcSearch.timer = null;
+        if (!pcAddressEl || pcAddressEl.value.trim() !== q) return;
+        pcRunSearch(q, { explicit: false });
       }, 550);
     }
   }
@@ -4883,11 +4908,21 @@ ${paperHtml}
     recomputeAll();
     pcSearch.seq++;
     pcSearch.lastHits = [];
+    pcSearch.pickedAddr = addr;
+    pcSearch.pickedPrice = man;
+    pcCancelTimer();   // 결과를 고른 뒤에 남아 있던 자동검색 타이머가 드롭다운을 다시 열지 않도록
     const panel = document.getElementById("pcSearchPanel");
     if (panel) { panel.classList.add("hidden"); panel.innerHTML = ""; }
     pcSetStatus(`✅ 2026.1.1 공시가격 <strong>${esc(fmtMan(man))}</strong>을 입력했어요 · ${esc(addr)}`, "ok");
     showToast("2026.1.1 공시가격을 입력했어요");
     huLookup(h);
+  }
+
+  // 자동검색(디바운스)에서 결과가 없을 때의 안내 — 번지·호수처럼 숫자까지 넣은 주소면 상태줄에 이유를 보여 주고,
+  // 아직 입력 중(숫자 없음)이면 조용히 기본 안내로 되돌린다.
+  function pcAutoMiss(q, warnHtml) {
+    if (/\d/.test(String(q || ""))) pcSetStatus(warnHtml + " · <b>🔎 공시가격 검색</b>을 누르면 자세한 안내가 나와요", "warn");
+    else pcSetStatus(PC_DEFAULT_STATUS, "");
   }
 
   async function pcRunSearch(qRaw, opts) {
@@ -4897,6 +4932,7 @@ ${paperHtml}
       if (explicit) pcSetStatus("주소를 먼저 입력해 주세요. 예: 성남시 중원구 은행동 1379-2 남경빌라 101호", "warn");
       return;
     }
+    pcCancelTimer();   // 같은 검색이 자동검색·버튼·Enter로 겹쳐 실행되지 않도록 남은 타이머를 정리
     const seq = ++pcSearch.seq;
     const searchBtn = document.getElementById("pcSearchPrice");
     if (!pcSearch.index) {
@@ -4937,7 +4973,7 @@ ${paperHtml}
         });
         if (!codeList.length) {
           if (explicit) pcShowNote("입력한 시·군·구 안에서 그 동 이름·도로명·번지를 찾지 못했어요. 동 이름(예: 은행동)을 함께 넣거나 주소를 다시 확인해 주세요.");
-          else pcSetStatus(PC_DEFAULT_STATUS, "");
+          else pcAutoMiss(q, "🔍 입력한 시·군·구에서 그 도로명·번지를 찾지 못했어요 — 동 이름(예: 은행동)을 함께 넣어 보세요");
           return;
         }
         codes = codeList.slice(0, 5);
@@ -4945,17 +4981,17 @@ ${paperHtml}
     }
     if (!codes.length) {
       if (explicit) pcShowNote("동 이름을 찾지 못했어요 — 예: <b>성남시 중원구 은행동 1379-2 남경빌라 101호</b>처럼 법정동(동·리) 이름을 함께 넣어 주세요.");
-      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      else pcAutoMiss(q, "🔍 동(법정동) 이름을 찾지 못했어요 — 성남시 중원구 은행동처럼 동 이름을 함께 넣어 주세요");
       return;
     }
     if (!found.strong.length && !found.weak.length && codes.length > 5) {
       if (explicit) pcShowNote("같은 동 이름이 여러 곳에 있어요 — <b>시·군·구</b>까지 함께 넣어 주세요.");
-      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      else pcAutoMiss(q, "🔍 같은 동 이름이 여러 곳이에요 — 시·군·구까지 함께 넣어 주세요");
       return;
     }
     if (found.weak.length > 8 && !found.strong.length) {
       if (explicit) pcShowNote("같은 동 이름이 여러 곳에 있어요 — <b>시·군·구</b>까지 함께 넣어 주세요.");
-      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      else pcAutoMiss(q, "🔍 같은 동 이름이 여러 곳이에요 — 시·군·구까지 함께 넣어 주세요");
       return;
     }
     if (searchBtn) searchBtn.disabled = true;
@@ -4970,7 +5006,7 @@ ${paperHtml}
     const okShards = shards.filter(Boolean);
     if (!okShards.length) {
       if (explicit) pcShowNote("공시가격 자료를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
-      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      else pcAutoMiss(q, "🔍 공시가격 자료를 불러오지 못했어요 — 잠시 후 다시 시도해 주세요");
       return;
     }
     const qKo = pcNorm(q);
@@ -4979,7 +5015,7 @@ ${paperHtml}
     okShards.forEach(sh => { hits = hits.concat(pcSearchShard(sh, q, qKo, qLoose)); });
     if (!hits.length) {
       if (explicit) pcShowNote("주소·번지·단지명·호수를 다시 확인해 주세요. 입력한 동 안에서 이 단지·번지를 찾지 못했어요.");
-      else pcSetStatus(PC_DEFAULT_STATUS, "");
+      else pcAutoMiss(q, "🔍 2026 공시가격에서 찾지 못했어요 — 번지·단지명을 확인해 보세요 (아파트·연립·다세대만 검색)");
       return;
     }
     hits.sort((a, b) => (b.score - a.score) || String(a.complex).localeCompare(String(b.complex), "ko") || String(a.ho).localeCompare(String(b.ho), "ko", { numeric: true }));
