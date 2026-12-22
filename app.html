@@ -473,7 +473,7 @@
   .tab-bar {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -963,7 +963,7 @@
   .dsr-guide-list + .dsr-guide-p { margin-top: 5px; }
 
   /* ===== 안심전세(전세반환보증) 보증료 계산기 ===== */
-  #panel-jeonse-fee { grid-template-columns: 1fr; }
+  #panel-price { grid-template-columns: 1fr; }
   .fee-card { grid-column: 1 / -1; }
   .fee-details > summary {
     list-style: none;
@@ -1451,7 +1451,7 @@
   }
   .call-step.checked {
     opacity: 0.55;
-    border-color: var(--green);
+    border-color: var(--emerald);
   }
   .call-check {
     width: 22px;
@@ -1469,8 +1469,8 @@
     color: transparent;
   }
   .call-step.checked .call-check {
-    background: var(--green);
-    border-color: var(--green);
+    background: var(--emerald);
+    border-color: var(--emerald);
     color: #fff;
   }
   .call-step-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
@@ -1569,14 +1569,15 @@
   }
   .hero-report-btn:active { background: rgba(255, 255, 255, 0.22); }
 
-  /* ===== TAB 5: 결과지 ===== */
+  /* ===== TAB 4: 결과지 (요약지 + 규제지역 + 전화상담 서브 탭) ===== */
   #panel-report { grid-template-columns: 1fr; }
-  #panel-report > .col:first-child { order: 2; }
-  #panel-report > .col:last-child { order: 1; }
+  .report-sheet-panel { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .report-sheet-panel > .col:first-child { order: 2; }
+  .report-sheet-panel > .col:last-child { order: 1; }
   @media (min-width: 900px) {
-    #panel-report { grid-template-columns: 316px minmax(0, 1fr); }
-    #panel-report > .col:first-child { order: 1; position: sticky; top: 14px; }
-    #panel-report > .col:last-child { order: 2; }
+    .report-sheet-panel { grid-template-columns: 316px minmax(0, 1fr); }
+    .report-sheet-panel > .col:first-child { order: 1; position: sticky; top: 14px; }
+    .report-sheet-panel > .col:last-child { order: 2; }
   }
   .rep-settings .field { margin-bottom: 12px; }
   .rep-type-chips { gap: 6px; }
@@ -1977,6 +1978,378 @@
     color: var(--text-sub);
     line-height: 1.5;
   }
+
+  /* ===== 4탭 개편 (2026-12-22) · 결과 배지 · 접이식 상세 · 하단 고정 한도 바 · 서브 탭 ===== */
+  .result-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .result-label-main {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .result-top .limit-reason-badge { margin-left: auto; }
+  .status-big {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .status-big.ok { background: var(--emerald-soft); color: var(--emerald); }
+  .status-big.warn { background: var(--amber-soft); color: var(--amber); }
+  .status-big.bad { background: var(--red-soft); color: var(--red); }
+  .result-hero .status-big { font-size: 15px; padding: 5px 15px; }
+  .result-hero .status-big.ok { background: #34d399; color: #052e1b; }
+  .result-hero .status-big.warn { background: #fbbf24; color: #422006; }
+  .result-hero .status-big.bad { background: #f87171; color: #450a0a; }
+
+  /* 접이식 상세 조건 */
+  .more-details {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .more-details > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .more-details > summary::-webkit-details-marker { display: none; }
+  .more-details > summary::after {
+    content: "▾";
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+  .more-details[open] > summary::after { transform: rotate(180deg); }
+  .more-details[open] > summary { margin-bottom: 12px; }
+  .more-details-hint {
+    min-width: 0;
+    margin-left: auto;
+    text-align: right;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    word-break: keep-all;
+  }
+  .more-details > .details-body { min-width: 0; }
+
+  /* 접이식 카드(한도 비교 · 체크리스트) */
+  .fold-card { padding: 0; }
+  .fold-card > .fold-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fold-card > .fold-summary::-webkit-details-marker { display: none; }
+  .fold-card > .fold-summary::after {
+    content: "▾";
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+  .fold-card[open] > .fold-summary::after { transform: rotate(180deg); }
+  .fold-card[open] > .fold-summary { border-bottom: 1px solid var(--border); }
+  .fold-card > .fold-body { padding: 14px 16px; min-width: 0; }
+  .fold-hint {
+    margin-left: auto;
+    text-align: right;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    word-break: keep-all;
+  }
+
+  /* 주소 입력칸(집 주소 · 전셋집 주소) */
+  .input-wrap input.input-addr {
+    font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+  }
+  .input-wrap input.input-addr::placeholder { color: var(--text-muted); font-weight: 500; opacity: 0.75; }
+
+  /* 집·시세 → 매매/전세 빠른 연결 버튼 · 전세 → 집·시세 안내 칩 */
+  .price-cta-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .price-cta-row { grid-template-columns: 1fr 1fr; }
+  }
+  .price-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 10px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+  .price-cta.mortgage { background: var(--navy); color: #ffffff; }
+  @media (prefers-color-scheme: dark) { .price-cta.mortgage { color: #0b111b; } }
+  .price-cta.jeonse {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border-color: var(--emerald);
+  }
+  .price-cta:active { transform: translateY(1px); }
+  .link-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--navy);
+    background: var(--navy-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    word-break: keep-all;
+  }
+  .link-chip strong { color: var(--navy); font-weight: 800; }
+  .link-chip-go { flex: 0 0 auto; font-weight: 800; color: var(--navy); white-space: nowrap; }
+
+  /* 집·시세 결과 상단 큰 판정 배지 */
+  .verdict-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    min-width: 0;
+  }
+  .verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .verdict-badge.ok { background: var(--emerald-soft); color: var(--emerald); }
+  .verdict-badge.over { background: var(--red-soft); color: var(--red); }
+  .verdict-badge.warn, .verdict-badge.na { background: var(--amber-soft); color: var(--amber); }
+  .verdict-main {
+    flex: 1 1 150px;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .tile-basis { margin-top: 6px; }
+  .tile-basis > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 2px 0;
+    user-select: none;
+  }
+  .tile-basis > summary::-webkit-details-marker { display: none; }
+  .tile-basis > summary::after { content: "▾"; font-size: 10px; }
+  .tile-basis[open] > summary::after { transform: rotate(180deg); }
+  .tile-basis .price-basis { margin-top: 4px; }
+
+  /* 하단 고정 최종 한도 요약 바 */
+  .limit-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.12);
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  @media (prefers-color-scheme: dark) {
+    .limit-bar { box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45); }
+  }
+  .limit-bar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .limit-bar-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .limit-bar-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .limit-bar-k {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .limit-bar-v {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .limit-bar-btn {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 10px 13px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .limit-bar-btn { color: #0b111b; }
+  }
+  .limit-bar-btn:active { transform: translateY(1px); }
+  body.has-limit-bar { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  body.has-limit-bar .toast { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .tab-footnote {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0 2px;
+  }
+
+  /* 결과지 탭 서브 탭 (요약지 · 규제지역 · 전화상담) */
+  .subtab-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .subtab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 9px 4px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .subtab-btn.active { background: var(--navy); color: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    .subtab-btn.active { color: #0b111b; }
+  }
+  .sub-panel { grid-column: 1 / -1; min-width: 0; }
+  .sub-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 820px) {
+    .sub-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+  }
+  .call-copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .call-copy-btn:hover { border-color: var(--navy); }
+  .call-copy-btn:active { transform: translateY(1px); }
+  @media (max-width: 380px) {
+    .subtab-btn { font-size: 11.5px; padding: 9px 2px; }
+    .limit-bar-k { font-size: 10px; }
+    .limit-bar-v { font-size: 15.5px; }
+    .limit-bar-btn { padding: 9px 11px; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -2008,10 +2381,9 @@
 <div class="tab-bar-wrap">
   <div class="tab-bar" role="tablist" aria-label="대출비서 메뉴">
     <span class="tab-highlight" aria-hidden="true"></span>
-    <button type="button" class="tab-btn active" data-tab="mortgage" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">🏠</span><span class="tab-txt">주담대</span></button>
-    <button type="button" class="tab-btn" data-tab="jeonse" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🔑</span><span class="tab-txt">전세대출</span></button>
-    <button type="button" class="tab-btn" data-tab="regions" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">규제지역</span></button>
-    <button type="button" class="tab-btn" data-tab="callguide" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📞</span><span class="tab-txt">전화상담</span></button>
+    <button type="button" class="tab-btn active" data-tab="price" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">🔎</span><span class="tab-txt">집·시세</span></button>
+    <button type="button" class="tab-btn" data-tab="mortgage" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🏠</span><span class="tab-txt">매매</span></button>
+    <button type="button" class="tab-btn" data-tab="jeonse" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🔑</span><span class="tab-txt">전세</span></button>
     <button type="button" class="tab-btn" data-tab="report" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📄</span><span class="tab-txt">결과지</span></button>
   </div>
 </div>
@@ -2029,15 +2401,216 @@
   </div>
 </div>
 
-<!-- TAB 1: MORTGAGE -->
-<div class="container" id="panel-mortgage">
+<!-- TAB 1: 집·시세 (첫 화면) -->
+<div class="container" id="panel-price">
+  <div class="tab-toolbar">
+    <span class="tab-toolbar-note">🔎 주소만 넣으면 공시가격·건축물대장·보증 판정까지</span>
+  </div>
+<section class="card price-card" id="priceCheckCard">
+    <details class="fee-details price-details" id="priceCheckCalc" open>
+      <summary class="fee-summary">
+        <span class="fee-summary-main">
+          <span class="fee-summary-title">🔎 집·시세 — 공시가격·건축물대장·보증 판정</span>
+          <span class="fee-summary-sub">주소만 넣으면 공시가격·건축물대장·실거래가·보증 한도까지 한 번에</span>
+        </span>
+        <span class="fee-summary-actions">
+          <button type="button" class="reset-link fee-reset" id="resetPriceBtn" title="주택가격 판정 입력값을 기본값으로 초기화">↺ 초기화</button>
+          <span class="fee-summary-hint">
+            <span class="fee-hint-open">입력 열기</span>
+            <span class="fee-hint-close">접기</span>
+          </span>
+        </span>
+      </summary>
+      <div class="price-body">
+        <div class="price-inputs">
+          <div class="field price-address-field">
+            <div class="pc-hero-head">
+              <span class="pc-hero-label">📍 여기부터 입력 · 주택 주소 · 동·호수</span>
+              <span class="pc-hero-badge">자동검색</span>
+            </div>
+            <div class="price-address-row">
+              <div class="input-wrap">
+                <input type="text" id="pcAddress" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="주택 주소 · 동·호수" aria-describedby="pcSearchStatus">
+              </div>
+            </div>
+            <div class="pc-hero-actions">
+              <button type="button" class="price-link-btn price-search-btn" id="pcSearchPrice" aria-label="2026 공시가격 자동검색">🔎 공시가격 검색</button>
+              <button type="button" class="price-link-btn price-copy-btn" id="pcCopyAddress">주소 복사</button>
+            </div>
+            <div class="pc-search-status" id="pcSearchStatus" aria-live="polite">주소(동·번지·단지명·호수)를 넣으면 <strong>2026.1.1 공시가격</strong>을 찾아드려요 · 아파트·연립·다세대</div>
+            <div class="pc-search-panel hidden" id="pcSearchPanel" role="listbox" aria-label="2026 공시가격 검색 결과"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>주택 유형</span><span class="field-hint">유형마다 인정하는 집값이 달라요</span></div>
+            <div class="chip-group" id="hTypeGroup">
+              <button type="button" class="chip active" data-val="apt">아파트</button>
+              <button type="button" class="chip" data-val="villa">연립·다세대(빌라)</button>
+              <button type="button" class="chip" data-val="officetel">오피스텔</button>
+              <button type="button" class="chip" data-val="house">단독·다가구</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>공시가격 <span class="price-req" id="hPublicReq">선택</span></span>
+              <span class="field-hint mono" id="hPublicReadable">미입력</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" id="hPublic" value="0" min="0" step="100">
+              <span class="input-unit">만 원</span>
+            </div>
+            <div class="price-link-row">
+              <a class="price-link-btn" href="https://kbland.kr/" target="_blank" rel="noopener noreferrer">KB시세 검색 ↗</a>
+              <a class="price-link-btn" href="https://www.realtyprice.kr/notice/town/searchPastYear.htm" target="_blank" rel="noopener noreferrer">부동산공시가격알리미 ↗</a>
+              <a class="price-link-btn" id="pcLinkBuilding" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">건축물대장(정부24) ↗</a>
+              <a class="price-link-btn" id="pcLinkSeumteo" href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터 ↗</a>
+            </div>
+          </div>
+
+          <details class="more-details" id="priceMoreDetails">
+            <summary>⚙️ 시세·감정가 등 추가 가격 넣기 <span class="more-details-hint">KB시세 · 실거래가 · 감정가 · 선순위 근저당</span></summary>
+            <div class="details-body">
+          <div class="two-col field">
+            <div>
+              <div class="field-label"><span>KB·부동산테크 시세</span><span class="field-hint mono" id="hKbReadable">미입력</span></div>
+              <div class="input-wrap">
+                <input type="number" id="hKb" value="0" min="0" step="100">
+                <span class="input-unit">만 원</span>
+              </div>
+            </div>
+            <div>
+              <div class="field-label"><span>최근 실거래가</span><span class="field-hint mono" id="hDealReadable">미입력</span></div>
+              <div class="input-wrap">
+                <input type="number" id="hDeal" value="0" min="0" step="100">
+                <span class="input-unit">만 원</span>
+              </div>
+            </div>
+          </div>
+          <p class="footnote price-field-note">KB·부동산테크 시세는 아파트·오피스텔·HF 참고, 최근 실거래가는 SGI 연립·다세대 80%·아파트 평균 참고값이에요.</p>
+
+          <div class="two-col field">
+            <div>
+              <div class="field-label"><span>감정평가액</span><span class="field-hint mono" id="hApprReadable">미입력</span></div>
+              <div class="input-wrap">
+                <input type="number" id="hAppr" value="0" min="0" step="100">
+                <span class="input-unit">만 원</span>
+              </div>
+            </div>
+            <div>
+              <div class="field-label"><span>먼저 잡힌 대출 (선순위 채권·근저당)</span><span class="field-hint mono" id="hSeniorReadable">없음</span></div>
+              <div class="input-wrap">
+                <input type="number" id="hSenior" value="0" min="0" step="100">
+                <span class="input-unit">만 원</span>
+              </div>
+            </div>
+          </div>
+          <p class="footnote price-field-note">감정평가액은 HUG 6개월 내 최우선, SGI 시세 확인 불가 시 3개월 내 참고값이에요.</p>
+            </div>
+          </details>
+
+          <div class="field">
+            <div class="field-label"><span>전세보증금</span><span class="field-hint mono" id="hDepositReadable">5억 원</span></div>
+            <div class="input-wrap">
+              <input type="number" id="hDeposit" value="50000" min="0" step="100">
+              <span class="input-unit">만 원</span>
+            </div>
+            <button type="button" class="fee-copy-btn" id="hCopyDeposit">↺ 전세 탭 보증금 불러오기</button>
+          </div>
+
+          <div class="field hidden" id="hOtherDepField">
+            <div class="field-label"><span>타 세입자 선순위 보증금 합계</span><span class="field-hint mono" id="hOtherDepReadable">없음</span></div>
+            <div class="input-wrap">
+              <input type="number" id="hOtherDep" value="0" min="0" step="100">
+              <span class="input-unit">만 원</span>
+            </div>
+            <p class="footnote price-field-note">단독·다가구는 다른 세입자 보증금(후순위·공실 최우선변제금 포함)도 함께 합산해요.</p>
+          </div>
+        </div>
+
+        <div class="price-results">
+          <div class="verdict-banner" id="hVerdictBanner" aria-live="polite">
+            <span class="verdict-badge na" id="hVerdictBadge">값 입력 필요</span>
+            <span class="verdict-main" id="hVerdictMain">주소와 집값을 넣으면 보증 가능 여부를 바로 알려드려요</span>
+          </div>
+          <div class="price-result-bar">
+            <div class="price-address-chip hidden" id="hAddressChip">📍 <span id="hAddressChipText"></span></div>
+            <button type="button" class="price-link-btn price-result-copy" id="hCopyVerdict">📋 판정 결과 복사</button>
+          </div>
+          <div class="price-tiles" id="hResultTiles"></div>
+          <div class="fee-compare" id="hCompare">주택 유형에 맞는 가격을 입력하면 HUG · HF · SGI 판정이 바로 나와요.</div>
+
+          <div class="price-cta-row" id="priceCtaRow">
+            <button type="button" class="price-cta mortgage" id="priceGoMortgage">🏠 이 집으로 매매(주담대) 계산 →</button>
+            <button type="button" class="price-cta jeonse" id="priceGoJeonse">🔑 이 집으로 전세 계산 →</button>
+          </div>
+
+          <!-- 건축물대장 요약 · 최근 지역 실거래가 요약 (Cloudflare Worker 중계 · 공시가격 주소 선택 후 비동기 표시) -->
+          <div class="hu-wrap hidden" id="huSummaryWrap" aria-live="polite">
+            <section class="hu-panel hidden" id="huBuildingPanel" aria-label="건축물대장 요약"></section>
+            <section class="hu-panel hidden" id="huTradePanel" aria-label="최근 지역 실거래가 요약"></section>
+          </div>
+
+          <details class="dsr-guide" id="priceRuleGuide">
+            <summary>❓ 기관별 주택가격 산정 기준 · 계산식 보기</summary>
+            <div class="dsr-guide-body">
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">1. 한 줄 요약</div>
+                <p class="dsr-guide-p">기관마다 <strong>주택가격을 매기는 순서</strong>가 달라요. 같은 공시가격이라도 HUG·HF는 <strong>× 140% → × 90%(=126%)</strong>, SGI는 <strong>× 130% → × 90%(=117%)</strong>가 기본이에요.</p>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">2. 주택 유형별 가격 산정 순서 <span class="dsr-guide-sub">앞 기준이 있으면 그 값을 먼저 씀</span></div>
+                <ul class="dsr-guide-list">
+                  <li><strong>아파트</strong> — HUG: 감정가 → KB·부동산테크 시세 → 공시가격×140% / HF: KB·부동산테크 시세 → 공시가격×140% / SGI: MIN[실거래가, 인터넷 시세] → 공시가격×130%</li>
+                  <li><strong>연립·다세대(빌라)</strong> — HUG: 감정가(6개월 내) → 공시가격×140% / HF: 감정가·시세 → 공시가격×140% / SGI: 실거래가×80% → 공시가격×130% → 감정가(3개월 내)</li>
+                  <li><strong>오피스텔</strong> — HUG: KB시세 하한 → 기준시가·공시가격×140% / HF: KB·부동산테크 시세 → 공시가격×140% / SGI: MIN[실거래가 80%, 인터넷 시세 70%]</li>
+                  <li><strong>단독·다가구</strong> — HUG·HF: 개별주택 공시가격×140% (선순위+타 세입자 보증금 ≤ 80%, HF는 근저당 ≤ 60% 추가) / SGI: 1년 내 매매가 → 개별주택 공시가격×130%</li>
+                </ul>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">3. 계산식</div>
+                <ul class="dsr-guide-list">
+                  <li>보증한도 = <strong>산정 주택가격 × 90% − 선순위 채권</strong> (단독·다가구 HUG·HF는 <strong>× 80% − 선순위(근저당+타 세입자 보증금)</strong>)</li>
+                  <li>HUG·HF는 <strong>선순위 채권 ≤ 산정 주택가격 60%</strong> 조건을 함께 봐요.</li>
+                  <li>전세보증금이 한도 이하면 <strong>✅ 가능</strong>, 넘으면 <strong>⚠️ 한도 초과(부족액)</strong>으로 표시해요.</li>
+                </ul>
+              </div>
+              <div class="dsr-guide-block">
+                <div class="dsr-guide-h">4. 참고</div>
+                <p class="dsr-guide-p">실제 가입 가능 여부는 각 기관 심사·등기부 권리침해·위반건축물·임대인 보증사고 이력 등에 따라 달라질 수 있어요. 공시가격은 <strong>부동산공시가격알리미</strong>에서 확인하세요.</p>
+              </div>
+            </div>
+          </details>
+
+          <p class="footnote">※ 2026년 각 기관 상품안내 기준 참고용 판정입니다. 등기부 권리침해·위반건축물·임대인 보증사고 이력 등은 별도 확인이 필요합니다.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  
+</div>
+
+
+<!-- TAB 2: 매매 (주담대) -->
+<div class="container hidden" id="panel-mortgage">
   <div class="tab-toolbar">
     <span class="tab-toolbar-note">손님 조건 입력 <span class="tab-toolbar-sub">· 바꾸면 바로 재계산</span></span>
     <button type="button" class="reset-link" id="resetMortgageBtn" title="주담대 입력값을 기본값으로 초기화">↺ 초기화</button>
   </div>
   <div class="col">
     <section class="card">
-      <h2 class="card-title">1. 매수 주택 & 보유 현황 <span class="step-badge">LTV · 상한 판정</span></h2>
+      <h2 class="card-title">1. 어떤 집을 살까요? <span class="step-badge">집값 기준 한도</span></h2>
+
+      <div class="field">
+        <div class="field-label">
+          <span>집 주소 <span class="price-req">선택</span></span>
+          <span class="field-hint">‘집·시세’에서 매매 계산을 누르면 자동 입력</span>
+        </div>
+        <div class="input-wrap">
+          <input type="text" id="mAddr" class="input-addr" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="매수할 집 주소">
+        </div>
+      </div>
 
       <div class="field">
         <div class="field-label">
@@ -2083,7 +2656,7 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title">2. 소득 & 금리 · 기존 대출 <span class="step-badge">스트레스 DSR 40%</span></h2>
+      <h2 class="card-title">2. 소득은 얼마인가요? <span class="step-badge">소득 기준 한도</span></h2>
 
       <div class="field">
         <div class="field-label">
@@ -2101,6 +2674,10 @@
           <button type="button" class="quick-btn" data-target="annualIncome" data-val="15000">1.5억</button>
         </div>
       </div>
+
+      <details class="more-details" id="mortgageDetails">
+        <summary>⚙️ 상세 조건 열기 <span class="more-details-hint" id="mortgageDetailsHint">5년 주기형 · 금리 5.1% · 만기 30년 · 기존 대출 없음</span></summary>
+        <div class="details-body">
 
       <div class="field">
         <div class="field-label">
@@ -2180,14 +2757,17 @@
           </div>
         </div>
       </details>
+        </div>
+      </details>
     </section>
   </div>
 
   <div class="col sticky-col">
-    <section class="card result-hero">
-      <div class="result-label">
-        <span>최종 예상 주담대 한도</span>
-        <span class="limit-reason-badge" id="bindingBadge">DSR 한도 적용</span>
+    <section class="card result-hero" id="mortgageHero">
+      <div class="result-top">
+        <span class="status-big ok" id="mortgageStatusBadge">가능</span>
+        <span class="result-label-main">최종 예상 주담대 한도</span>
+        <span class="limit-reason-badge" id="bindingBadge">소득 기준 한도 (DSR 40%)</span>
       </div>
       <div class="hero-amount mono" id="finalLimit">4억 8,560만 원</div>
       <div class="hero-sub">
@@ -2214,8 +2794,9 @@
       <button type="button" class="hero-report-btn" data-make-report="mortgage">📄 대출 가능액 요약 만들기</button>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">3단계 한도 비교 <span class="field-hint">가장 적은 금액이 최종 한도</span></h2>
+    <details class="card fold-card" id="mortgageBarsCard">
+      <summary class="fold-summary"><span>📊 한도 비교 · 산정 근거 보기</span><span class="fold-hint">집값 기준 · 상한 · 소득 기준 중 가장 작은 금액</span></summary>
+      <div class="fold-body">
       <div id="barsArea"></div>
 
       <details class="dsr-guide" id="limitPickGuide">
@@ -2239,18 +2820,33 @@
           </div>
         </div>
       </details>
-    </section>
+      </div>
+    </details>
 
-    <section class="card">
-      <h2 class="card-title">계약 전 핵심 체크리스트</h2>
-      <div class="notice-list" id="checklist"></div>
-      <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.21 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026 현재 기준 · 2027.1 예정 규제 미반영)</p>
-    </section>
+    <details class="card fold-card" id="mortgageCheckCard">
+      <summary class="fold-summary"><span>✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="mortgageCheckHint">체크리스트 보기</span></summary>
+      <div class="fold-body">
+        <div class="notice-list" id="checklist"></div>
+        <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
+      </div>
+    </details>
+  </div>
+  <p class="footnote tab-footnote" id="basisFootnote">2026년 12월 금융위원회·은행연합회 규제 및 2026.12.21 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026 현재 기준 · 2027.1 예정 규제 미반영)</p>
+  <div class="limit-bar" id="mortgageLimitBar" role="status" aria-live="polite">
+    <div class="limit-bar-inner">
+      <div class="limit-bar-info">
+        <span class="status-big ok" id="mortgageBarBadge">가능</span>
+        <div class="limit-bar-text">
+          <span class="limit-bar-k">최종 예상 주담대 한도</span>
+          <strong class="limit-bar-v mono" id="mortgageBarValue">4억 8,560만 원</strong>
+        </div>
+      </div>
+      <button type="button" class="limit-bar-btn" data-make-report="mortgage">결과지 보기 →</button>
+    </div>
   </div>
 </div>
 
-<!-- TAB 2: JEONSE -->
+<!-- TAB 3: 전세 (전세대출 + 보증료 계산기) -->
 <div class="container hidden" id="panel-jeonse">
   <div class="tab-toolbar">
     <span class="tab-toolbar-note">손님 조건 입력 <span class="tab-toolbar-sub">· 바꾸면 바로 재계산</span></span>
@@ -2258,7 +2854,19 @@
   </div>
   <div class="col">
     <section class="card">
-      <h2 class="card-title">1. 전셋집 조건 & 보유 현황 <span class="step-badge">보증한도 판정</span></h2>
+      <h2 class="card-title">1. 전셋집 조건 <span class="step-badge">보증한도 판정</span></h2>
+
+      <button type="button" class="link-chip" id="jGoPriceBtn"><span>🔎 이 집이 <strong>보증 가능한지</strong> 궁금하면?</span><span class="link-chip-go">집·시세에서 확인 →</span></button>
+
+      <div class="field">
+        <div class="field-label">
+          <span>전셋집 주소 <span class="price-req">선택</span></span>
+          <span class="field-hint">‘집·시세’에서 전세 계산을 누르면 자동 입력</span>
+        </div>
+        <div class="input-wrap">
+          <input type="text" id="jAddr" class="input-addr" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="전셋집 주소">
+        </div>
+      </div>
 
       <div class="field">
         <div class="field-label">
@@ -2335,7 +2943,7 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title">2. 소득 & 금리 · 기존 대출 <span class="step-badge">1주택 DSR 반영</span></h2>
+      <h2 class="card-title">2. 소득과 금리 <span class="step-badge">1주택 이자 반영</span></h2>
 
       <div class="field">
         <div class="field-label">
@@ -2353,6 +2961,10 @@
           <button type="button" class="quick-btn" data-target="jIncome" data-val="15000">1.5억</button>
         </div>
       </div>
+
+      <details class="more-details" id="jeonseDetails">
+        <summary>⚙️ 상세 조건 열기 <span class="more-details-hint" id="jeonseDetailsHint">연 4.9% · 기존 대출 없음 · 신용점수 상위</span></summary>
+        <div class="details-body">
 
       <div class="two-col field">
         <div>
@@ -2419,13 +3031,16 @@
           </div>
         </div>
       </details>
+        </div>
+      </details>
     </section>
   </div>
 
   <div class="col sticky-col">
     <section class="card result-hero jeonse">
-      <div class="result-label">
-        <span>예상 전세자금대출 한도</span>
+      <div class="result-top">
+        <span class="status-big ok" id="jeonseStatusBadge">가능</span>
+        <span class="result-label-main">예상 전세자금대출 한도</span>
         <span class="limit-reason-badge" id="jBadge">HF 보증 기준</span>
       </div>
       <div class="hero-amount mono" id="jFinalLimit">4억 원</div>
@@ -2451,13 +3066,14 @@
       </div>
 
       <button type="button" class="hero-report-btn" data-make-report="jeonse">📄 대출 가능액 요약 만들기</button>
-      <button type="button" class="hero-fee-btn" id="openPriceCheckBtn">🏠 기관별 주택가격 · 보증 판정 바로 열기</button>
-      <button type="button" class="hero-fee-btn" id="openFeeCalcBtn">🛡️ 안심전세 보증료 계산기 바로 열기</button>
+      <button type="button" class="hero-fee-btn" id="openPriceCheckBtn">🔎 보증 가능 여부 확인 (집·시세)</button>
+      <button type="button" class="hero-fee-btn" id="openFeeCalcBtn">🛡️ 보증료 계산기 열기</button>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">보증기관별 한도 비교 <span class="field-hint">현재 입력 조건 기준</span></h2>
-      <table class="g-table">
+    <details class="card fold-card" id="jeonseCompareCard">
+      <summary class="fold-summary"><span>📊 보증기관별 한도 비교</span><span class="fold-hint">HF · HUG · SGI</span></summary>
+      <div class="fold-body">
+<table class="g-table">
         <thead>
           <tr>
             <th>보증기관</th>
@@ -2467,189 +3083,19 @@
         </thead>
         <tbody id="jCompareBody"></tbody>
       </table>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">전세대출 계약 전 핵심 체크리스트</h2>
-      <div class="notice-list" id="jChecklist"></div>
-      <button type="button" class="action-btn" data-make-report="jeonse">📄 이 조건으로 상담 결과지 만들기 →</button>
-      <p class="footnote">2026년 12월 금융위원회 기준이며, 실제 한도는 채권보전조치(질권설정 등) 여부 및 은행 심사에 따라 달라집니다.</p>
-    </section>
-  </div>
-</div>
-
-<!-- 전세대출 탭 하단: 기관별 주택가격 · 보증 가능 판정 + 안심전세(전세반환보증) 보증료 계산기 (sticky 결과 영역과 겹치지 않게 별도 컨테이너) -->
-<div class="container hidden" id="panel-jeonse-fee">
-  <!-- 기관별 주택가격 · 보증 가능 판정 (HUG · HF · SGI) -->
-  <section class="card price-card" id="priceCheckCard">
-    <details class="fee-details price-details" id="priceCheckCalc" open>
-      <summary class="fee-summary">
-        <span class="fee-summary-main">
-          <span class="fee-summary-title">🏠 기관별 주택가격 · 보증 가능 판정 (HUG · HF · SGI)</span>
-          <span class="fee-summary-sub">주택 유형·공시가격만 넣으면 3개 기관 보증 한도를 바로 비교해요</span>
-        </span>
-        <span class="fee-summary-actions">
-          <button type="button" class="reset-link fee-reset" id="resetPriceBtn" title="주택가격 판정 입력값을 기본값으로 초기화">↺ 초기화</button>
-          <span class="fee-summary-hint">
-            <span class="fee-hint-open">입력 열기</span>
-            <span class="fee-hint-close">접기</span>
-          </span>
-        </span>
-      </summary>
-      <div class="price-body">
-        <div class="price-inputs">
-          <div class="field price-address-field">
-            <div class="pc-hero-head">
-              <span class="pc-hero-label">📍 여기부터 입력 · 주택 주소 · 동·호수</span>
-              <span class="pc-hero-badge">자동검색</span>
-            </div>
-            <div class="price-address-row">
-              <div class="input-wrap">
-                <input type="text" id="pcAddress" maxlength="120" placeholder="예: 성남시 중원구 은행동 1379-2 남경빌라 101호" autocomplete="off" aria-label="주택 주소 · 동·호수" aria-describedby="pcSearchStatus">
-              </div>
-            </div>
-            <div class="pc-hero-actions">
-              <button type="button" class="price-link-btn price-search-btn" id="pcSearchPrice" aria-label="2026 공시가격 자동검색">🔎 공시가격 검색</button>
-              <button type="button" class="price-link-btn price-copy-btn" id="pcCopyAddress">주소 복사</button>
-            </div>
-            <div class="pc-search-status" id="pcSearchStatus" aria-live="polite">주소(동·번지·단지명·호수)를 넣으면 <strong>2026.1.1 공시가격</strong>을 찾아드려요 · 아파트·연립·다세대</div>
-            <div class="pc-search-panel hidden" id="pcSearchPanel" role="listbox" aria-label="2026 공시가격 검색 결과"></div>
-          </div>
-
-          <div class="field">
-            <div class="field-label"><span>주택 유형</span><span class="field-hint">유형마다 인정하는 집값이 달라요</span></div>
-            <div class="chip-group" id="hTypeGroup">
-              <button type="button" class="chip active" data-val="apt">아파트</button>
-              <button type="button" class="chip" data-val="villa">연립·다세대(빌라)</button>
-              <button type="button" class="chip" data-val="officetel">오피스텔</button>
-              <button type="button" class="chip" data-val="house">단독·다가구</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <span>공시가격 <span class="price-req" id="hPublicReq">선택</span></span>
-              <span class="field-hint mono" id="hPublicReadable">미입력</span>
-            </div>
-            <div class="input-wrap">
-              <input type="number" id="hPublic" value="0" min="0" step="100">
-              <span class="input-unit">만 원</span>
-            </div>
-            <div class="price-link-row">
-              <a class="price-link-btn" href="https://kbland.kr/" target="_blank" rel="noopener noreferrer">KB시세 검색 ↗</a>
-              <a class="price-link-btn" href="https://www.realtyprice.kr/notice/town/searchPastYear.htm" target="_blank" rel="noopener noreferrer">부동산공시가격알리미 ↗</a>
-              <a class="price-link-btn" id="pcLinkBuilding" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">건축물대장(정부24) ↗</a>
-              <a class="price-link-btn" id="pcLinkSeumteo" href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터 ↗</a>
-            </div>
-          </div>
-
-          <div class="two-col field">
-            <div>
-              <div class="field-label"><span>KB·부동산테크 시세</span><span class="field-hint mono" id="hKbReadable">미입력</span></div>
-              <div class="input-wrap">
-                <input type="number" id="hKb" value="0" min="0" step="100">
-                <span class="input-unit">만 원</span>
-              </div>
-            </div>
-            <div>
-              <div class="field-label"><span>최근 실거래가</span><span class="field-hint mono" id="hDealReadable">미입력</span></div>
-              <div class="input-wrap">
-                <input type="number" id="hDeal" value="0" min="0" step="100">
-                <span class="input-unit">만 원</span>
-              </div>
-            </div>
-          </div>
-          <p class="footnote price-field-note">KB·부동산테크 시세는 아파트·오피스텔·HF 참고, 최근 실거래가는 SGI 연립·다세대 80%·아파트 평균 참고값이에요.</p>
-
-          <div class="two-col field">
-            <div>
-              <div class="field-label"><span>감정평가액</span><span class="field-hint mono" id="hApprReadable">미입력</span></div>
-              <div class="input-wrap">
-                <input type="number" id="hAppr" value="0" min="0" step="100">
-                <span class="input-unit">만 원</span>
-              </div>
-            </div>
-            <div>
-              <div class="field-label"><span>선순위 채권(근저당)</span><span class="field-hint mono" id="hSeniorReadable">없음</span></div>
-              <div class="input-wrap">
-                <input type="number" id="hSenior" value="0" min="0" step="100">
-                <span class="input-unit">만 원</span>
-              </div>
-            </div>
-          </div>
-          <p class="footnote price-field-note">감정평가액은 HUG 6개월 내 최우선, SGI 시세 확인 불가 시 3개월 내 참고값이에요.</p>
-
-          <div class="field">
-            <div class="field-label"><span>전세보증금</span><span class="field-hint mono" id="hDepositReadable">5억 원</span></div>
-            <div class="input-wrap">
-              <input type="number" id="hDeposit" value="50000" min="0" step="100">
-              <span class="input-unit">만 원</span>
-            </div>
-            <button type="button" class="fee-copy-btn" id="hCopyDeposit">↺ 위 전세대출 보증금 불러오기</button>
-          </div>
-
-          <div class="field hidden" id="hOtherDepField">
-            <div class="field-label"><span>타 세입자 선순위 보증금 합계</span><span class="field-hint mono" id="hOtherDepReadable">없음</span></div>
-            <div class="input-wrap">
-              <input type="number" id="hOtherDep" value="0" min="0" step="100">
-              <span class="input-unit">만 원</span>
-            </div>
-            <p class="footnote price-field-note">단독·다가구는 다른 세입자 보증금(후순위·공실 최우선변제금 포함)도 함께 합산해요.</p>
-          </div>
-        </div>
-
-        <div class="price-results">
-          <div class="price-result-bar">
-            <div class="price-address-chip hidden" id="hAddressChip">📍 <span id="hAddressChipText"></span></div>
-            <button type="button" class="price-link-btn price-result-copy" id="hCopyVerdict">📋 판정 결과 복사</button>
-          </div>
-          <div class="price-tiles" id="hResultTiles"></div>
-          <div class="fee-compare" id="hCompare">주택 유형에 맞는 가격을 입력하면 HUG · HF · SGI 판정이 바로 나와요.</div>
-
-          <!-- 건축물대장 요약 · 최근 지역 실거래가 요약 (Cloudflare Worker 중계 · 공시가격 주소 선택 후 비동기 표시) -->
-          <div class="hu-wrap hidden" id="huSummaryWrap" aria-live="polite">
-            <section class="hu-panel hidden" id="huBuildingPanel" aria-label="건축물대장 요약"></section>
-            <section class="hu-panel hidden" id="huTradePanel" aria-label="최근 지역 실거래가 요약"></section>
-          </div>
-
-          <details class="dsr-guide" id="priceRuleGuide">
-            <summary>❓ 기관별 주택가격 산정 기준 · 계산식 보기</summary>
-            <div class="dsr-guide-body">
-              <div class="dsr-guide-block">
-                <div class="dsr-guide-h">1. 한 줄 요약</div>
-                <p class="dsr-guide-p">기관마다 <strong>주택가격을 매기는 순서</strong>가 달라요. 같은 공시가격이라도 HUG·HF는 <strong>× 140% → × 90%(=126%)</strong>, SGI는 <strong>× 130% → × 90%(=117%)</strong>가 기본이에요.</p>
-              </div>
-              <div class="dsr-guide-block">
-                <div class="dsr-guide-h">2. 주택 유형별 가격 산정 순서 <span class="dsr-guide-sub">앞 기준이 있으면 그 값을 먼저 씀</span></div>
-                <ul class="dsr-guide-list">
-                  <li><strong>아파트</strong> — HUG: 감정가 → KB·부동산테크 시세 → 공시가격×140% / HF: KB·부동산테크 시세 → 공시가격×140% / SGI: MIN[실거래가, 인터넷 시세] → 공시가격×130%</li>
-                  <li><strong>연립·다세대(빌라)</strong> — HUG: 감정가(6개월 내) → 공시가격×140% / HF: 감정가·시세 → 공시가격×140% / SGI: 실거래가×80% → 공시가격×130% → 감정가(3개월 내)</li>
-                  <li><strong>오피스텔</strong> — HUG: KB시세 하한 → 기준시가·공시가격×140% / HF: KB·부동산테크 시세 → 공시가격×140% / SGI: MIN[실거래가 80%, 인터넷 시세 70%]</li>
-                  <li><strong>단독·다가구</strong> — HUG·HF: 개별주택 공시가격×140% (선순위+타 세입자 보증금 ≤ 80%, HF는 근저당 ≤ 60% 추가) / SGI: 1년 내 매매가 → 개별주택 공시가격×130%</li>
-                </ul>
-              </div>
-              <div class="dsr-guide-block">
-                <div class="dsr-guide-h">3. 계산식</div>
-                <ul class="dsr-guide-list">
-                  <li>보증한도 = <strong>산정 주택가격 × 90% − 선순위 채권</strong> (단독·다가구 HUG·HF는 <strong>× 80% − 선순위(근저당+타 세입자 보증금)</strong>)</li>
-                  <li>HUG·HF는 <strong>선순위 채권 ≤ 산정 주택가격 60%</strong> 조건을 함께 봐요.</li>
-                  <li>전세보증금이 한도 이하면 <strong>✅ 가능</strong>, 넘으면 <strong>⚠️ 한도 초과(부족액)</strong>으로 표시해요.</li>
-                </ul>
-              </div>
-              <div class="dsr-guide-block">
-                <div class="dsr-guide-h">4. 참고</div>
-                <p class="dsr-guide-p">실제 가입 가능 여부는 각 기관 심사·등기부 권리침해·위반건축물·임대인 보증사고 이력 등에 따라 달라질 수 있어요. 공시가격은 <strong>부동산공시가격알리미</strong>에서 확인하세요.</p>
-              </div>
-            </div>
-          </details>
-
-          <p class="footnote">※ 2026년 각 기관 상품안내 기준 참고용 판정입니다. 등기부 권리침해·위반건축물·임대인 보증사고 이력 등은 별도 확인이 필요합니다.</p>
-        </div>
       </div>
     </details>
-  </section>
 
-  <section class="card fee-card" id="guaranteeCard">
+    <details class="card fold-card" id="jeonseCheckCard">
+      <summary class="fold-summary"><span>✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="jeonseCheckHint">체크리스트 보기</span></summary>
+      <div class="fold-body">
+        <div class="notice-list" id="jChecklist"></div>
+        <button type="button" class="action-btn" data-make-report="jeonse">📄 이 조건으로 상담 결과지 만들기 →</button>
+      </div>
+    </details>
+  </div>
+
+<section class="card fee-card" id="guaranteeCard">
     <details class="fee-details" id="guaranteeFeeCalc">
       <summary class="fee-summary">
         <span class="fee-summary-main">
@@ -2708,7 +3154,7 @@
 
           <div class="two-col field">
             <div>
-              <div class="field-label"><span>선순위 채권 (근저당)</span><span class="field-hint mono" id="gSeniorReadable">없음</span></div>
+              <div class="field-label"><span>먼저 잡힌 대출 (선순위 채권·근저당)</span><span class="field-hint mono" id="gSeniorReadable">없음</span></div>
               <div class="input-wrap">
                 <input type="number" id="gSenior" value="0" min="0" step="100">
                 <span class="input-unit">만 원</span>
@@ -2836,69 +3282,33 @@
       </div>
     </details>
   </section>
-</div>
 
-<!-- TAB 3: REGULATED REGIONS -->
-<div class="container hidden" id="panel-regions">
-  <div class="col">
-    <section class="card">
-      <h2 class="card-title">규제지역 빠른 검색 <span class="step-badge" id="regionCountBadge">2026.12 현재 40곳</span></h2>
-      <div class="field">
-        <div class="field-label">
-          <span>시 · 구 이름 검색</span>
-          <span class="field-hint">예: 분당, 동탄, 구리, 별내, 강남</span>
-        </div>
-        <div class="input-wrap">
-          <input type="text" id="regionSearch" placeholder="지역명을 입력하세요 (예: 남양주, 구리, 강남)">
+  <p class="footnote tab-footnote">2026년 12월 금융위원회 기준이며, 실제 한도는 채권보전조치(질권설정 등) 여부 및 은행 심사에 따라 달라집니다.</p>
+
+  <div class="limit-bar" id="jeonseLimitBar" role="status" aria-live="polite">
+    <div class="limit-bar-inner">
+      <div class="limit-bar-info">
+        <span class="status-big ok" id="jeonseBarBadge">가능</span>
+        <div class="limit-bar-text">
+          <span class="limit-bar-k">예상 전세자금대출 한도</span>
+          <strong class="limit-bar-v mono" id="jeonseBarValue">4억 원</strong>
         </div>
       </div>
-      <div id="regionSearchResult"></div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">서울특별시 전체 (<span id="seoulCount">25</span>개 구) <span class="field-hint" id="seoulSince">2025.10.16 지정</span></h2>
-      <div class="region-grid" id="seoulList"></div>
-    </section>
-  </div>
-
-  <div class="col sticky-col">
-    <section class="card">
-      <h2 class="card-title">경기도 규제지역 (<span id="gyeonggiCount">15</span>곳) <span class="field-hint" id="gyeonggiNote">주황색은 2026.7.1 추가 지정</span></h2>
-      <div class="region-grid" id="gyeonggiList"></div>
-      <p class="footnote">경기도 나머지 지역(예: 남양주, 고양, 부천, 안산, 평택, 김포 등)과 인천 전역은 <strong>수도권 비규제</strong>입니다.</p>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">규제지역 지정 시 달라지는 핵심</h2>
-      <div class="notice-list">
-        <div class="notice danger"><span class="notice-icon">📉</span><div><strong>무주택 LTV 축소:</strong> 수도권 비규제는 70%지만, 규제지역은 <strong>40%</strong>로 줄어듭니다. (생애최초는 70%)</div></div>
-        <div class="notice warn"><span class="notice-icon">🏢</span><div><strong>3억 초과 아파트 매수 시 전세대출 제한:</strong> 규제지역 3억 초과 아파트를 사면 기존 전세대출이 회수될 수 있어요.</div></div>
-        <div class="notice info"><span class="notice-icon">💳</span><div><strong>신용대출 1억 초과 제한:</strong> 1억 초과 신용대출 실행 후 <strong>1년간 규제지역 주택 매수</strong>가 제한됩니다.</div></div>
-      </div>
-    </section>
+      <button type="button" class="limit-bar-btn" data-make-report="jeonse">결과지 보기 →</button>
+    </div>
   </div>
 </div>
 
-<!-- TAB 4: CALL GUIDE -->
-<div class="container hidden" id="panel-callguide">
-  <div class="col">
-    <section class="card">
-      <h2 class="card-title">🏠 매매 (주담대) 전화 질문 순서 <button type="button" class="reset-link" data-reset="buy">체크 초기화</button></h2>
-      <div class="notice-list" id="callBuyList"></div>
-      <button type="button" class="apply-btn" data-goto="mortgage">🏠 주담대 한도 계산기로 이동 →</button>
-    </section>
-  </div>
-  <div class="col sticky-col">
-    <section class="card">
-      <h2 class="card-title">🔑 전세 (전세대출) 전화 질문 순서 <button type="button" class="reset-link" data-reset="jeonse">체크 초기화</button></h2>
-      <div class="notice-list" id="callJeonseList"></div>
-      <button type="button" class="apply-btn" data-goto="jeonse">🔑 전세대출 한도 계산기로 이동 →</button>
-    </section>
-  </div>
-</div>
-
-<!-- TAB 5: REPORT -->
+<!-- TAB 4: 결과지 + 규제지역 + 전화상담 -->
 <div class="container hidden" id="panel-report">
+  <div class="subtab-bar" role="tablist" aria-label="결과지와 참고자료">
+    <button type="button" class="subtab-btn active" data-subtab="sheet" role="tab" aria-selected="true">📄 요약지</button>
+    <button type="button" class="subtab-btn" data-subtab="regions" role="tab" aria-selected="false">📍 규제지역</button>
+    <button type="button" class="subtab-btn" data-subtab="callguide" role="tab" aria-selected="false">📞 전화상담</button>
+  </div>
+
+  <div class="sub-panel report-sheet-panel" id="reportSheetPanel">
+
   <div class="col">
     <section class="card rep-settings">
       <h2 class="card-title">결과지 설정 <span class="field-hint">고객에게 전달할 요약</span></h2>
@@ -2958,6 +3368,68 @@
 
   <div class="col">
     <article class="paper" id="reportPaper"></article>
+  </div>
+  </div>
+
+  <div class="sub-panel sub-grid hidden" id="panel-regions">
+
+  <div class="col">
+    <section class="card">
+      <h2 class="card-title">규제지역 빠른 검색 <span class="step-badge" id="regionCountBadge">2026.12 현재 40곳</span></h2>
+      <div class="field">
+        <div class="field-label">
+          <span>시 · 구 이름 검색</span>
+          <span class="field-hint">예: 분당, 동탄, 구리, 별내, 강남</span>
+        </div>
+        <div class="input-wrap">
+          <input type="text" id="regionSearch" placeholder="지역명을 입력하세요 (예: 남양주, 구리, 강남)">
+        </div>
+      </div>
+      <div id="regionSearchResult"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title"><span>서울특별시 전체 (<span id="seoulCount">25</span>개 구)</span> <span class="field-hint" id="seoulSince">2025.10.16 지정</span></h2>
+      <div class="region-grid" id="seoulList"></div>
+    </section>
+  </div>
+
+  <div class="col sticky-col">
+    <section class="card">
+      <h2 class="card-title"><span>경기도 규제지역 (<span id="gyeonggiCount">15</span>곳)</span> <span class="field-hint" id="gyeonggiNote">주황색은 2026.7.1 추가 지정</span></h2>
+      <div class="region-grid" id="gyeonggiList"></div>
+      <p class="footnote">경기도 나머지 지역(예: 남양주, 고양, 부천, 안산, 평택, 김포 등)과 인천 전역은 <strong>수도권 비규제</strong>입니다.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">규제지역 지정 시 달라지는 핵심</h2>
+      <div class="notice-list">
+        <div class="notice danger"><span class="notice-icon">📉</span><div><strong>무주택 LTV 축소:</strong> 수도권 비규제는 70%지만, 규제지역은 <strong>40%</strong>로 줄어듭니다. (생애최초는 70%)</div></div>
+        <div class="notice warn"><span class="notice-icon">🏢</span><div><strong>3억 초과 아파트 매수 시 전세대출 제한:</strong> 규제지역 3억 초과 아파트를 사면 기존 전세대출이 회수될 수 있어요.</div></div>
+        <div class="notice info"><span class="notice-icon">💳</span><div><strong>신용대출 1억 초과 제한:</strong> 1억 초과 신용대출 실행 후 <strong>1년간 규제지역 주택 매수</strong>가 제한됩니다.</div></div>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <div class="sub-panel sub-grid hidden" id="panel-callguide">
+
+  <div class="col">
+    <section class="card">
+      <h2 class="card-title">🏠 매매(주담대) 은행 전화 멘트 <button type="button" class="reset-link" data-reset="buy">체크 초기화</button></h2>
+      <div class="notice-list" id="callBuyList"></div>
+      <button type="button" class="call-copy-btn" id="copyCallBuy">📋 매매 전화 멘트 복사</button>
+      <button type="button" class="apply-btn" data-goto="mortgage">🏠 매매 계산기로 가서 한도 보기 →</button>
+    </section>
+  </div>
+  <div class="col sticky-col">
+    <section class="card">
+      <h2 class="card-title">🔑 전세(전세대출) 은행 전화 멘트 <button type="button" class="reset-link" data-reset="jeonse">체크 초기화</button></h2>
+      <div class="notice-list" id="callJeonseList"></div>
+      <button type="button" class="call-copy-btn" id="copyCallJeonse">📋 전세 전화 멘트 복사</button>
+      <button type="button" class="apply-btn" data-goto="jeonse">🔑 전세 계산기로 가서 한도 보기 →</button>
+    </section>
+  </div>
   </div>
 </div>
 
@@ -3058,8 +3530,9 @@
   let RATES = cloneRates(BUILTIN_RATES);
 
   const state = {
-    activeTab: "mortgage",
+    activeTab: "price",
     // Mortgage
+    mAddr: "",
     region: "regulated",
     housing: "none",
     housePrice: 100000,
@@ -3070,6 +3543,7 @@
     creditDebt: 0,
     otherDebt: 0,
     // Jeonse
+    jAddr: "",
     jRegion: "capital_reg",
     jHousing: "none",
     jDeposit: 50000,
@@ -3107,8 +3581,8 @@
   // 손님별 상담 입력값의 기본값(앱을 새로 열 때·초기화 버튼에서 되돌릴 값).
   // 중개사 정보(상호·담당자·연락처)는 ADVISOR_KEY에 따로 저장돼 이 기본값과 무관하게 유지된다.
   const DEFAULT_STATE = JSON.parse(JSON.stringify(state));
-  const MORTGAGE_KEYS = ["region", "housing", "housePrice", "annualIncome", "rateType", "baseRate", "loanYears", "creditDebt", "otherDebt"];
-  const JEONSE_KEYS = ["jRegion", "jHousing", "jDeposit", "jGuarantor", "jIncome", "jRate", "jExistingAnnual", "jCredit"];
+  const MORTGAGE_KEYS = ["mAddr", "region", "housing", "housePrice", "annualIncome", "rateType", "baseRate", "loanYears", "creditDebt", "otherDebt"];
+  const JEONSE_KEYS = ["jAddr", "jRegion", "jHousing", "jDeposit", "jGuarantor", "jIncome", "jRate", "jExistingAnnual", "jCredit"];
   const GUARANTEE_KEYS = ["gType", "gPrice", "gDeposit", "gSenior", "gDays", "gDiscount", "gEcontract", "gHfPref"];
   const PRICE_KEYS = ["hAddress", "hType", "hPublic", "hKb", "hDeal", "hAppr", "hSenior", "hDeposit", "hOtherDep"];
 
@@ -3217,6 +3691,13 @@
     return monthlyCap * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
   }
 
+  function setStatusBadge(id, baseCls, info) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = info.text;
+    el.className = baseCls + " " + info.cls;
+  }
+
   function computeMortgage() {
     const isCapitalOrReg = (state.region === "regulated" || state.region === "metro");
     const maxYears = isCapitalOrReg ? 30 : 40;
@@ -3261,7 +3742,7 @@
     const dsrLimit = Math.floor(calcPrincipalFromAnnualCap(remainAnnual, dsrRate, effectiveYears));
 
     let finalLimit = 0;
-    let binding = "DSR 한도";
+    let binding = "소득 기준 한도 (DSR 40%)";
     let isBlocked = false;
 
     if (ltvPct === 0) {
@@ -3270,9 +3751,9 @@
       isBlocked = true;
     } else {
       finalLimit = Math.min(ltvLimit, priceCap, dsrLimit);
-      if (finalLimit === priceCap && priceCap < Infinity) binding = "주택가격별 절대한도";
-      else if (finalLimit === ltvLimit) binding = `LTV ${ltvPct}% 상한`;
-      else binding = "스트레스 DSR 40%";
+      if (finalLimit === priceCap && priceCap < Infinity) binding = "집값 상한 (절대한도)";
+      else if (finalLimit === ltvLimit) binding = `집값 기준 한도 (LTV ${ltvPct}%)`;
+      else binding = "소득 기준 한도 (DSR 40%)";
     }
 
     const ownCapital = Math.max(0, state.housePrice - finalLimit);
@@ -3298,9 +3779,9 @@
 
     const maxRef = Math.max(state.housePrice, ltvLimit, dsrLimit, priceCap === Infinity ? 0 : priceCap, 10000);
     const bars = [
-      { name: `① LTV 한도 (${ltvPct}%)`, val: ltvLimit, text: ltvPct === 0 ? "취급 불가 (0%)" : fmtMan(ltvLimit), isBind: !isBlocked && finalLimit === ltvLimit },
-      { name: "② 주택가격별 절대한도", val: priceCap === Infinity ? maxRef : priceCap, text: priceCap === Infinity ? "제한 없음" : fmtMan(priceCap), isBind: !isBlocked && finalLimit === priceCap && priceCap < Infinity },
-      { name: `③ 스트레스 DSR 40% (${dsrRate}%)`, val: dsrLimit, text: fmtMan(dsrLimit), isBind: !isBlocked && finalLimit === dsrLimit }
+      { name: `① 집값 기준 한도 (LTV ${ltvPct}%)`, val: ltvLimit, text: ltvPct === 0 ? "취급 불가 (0%)" : fmtMan(ltvLimit), isBind: !isBlocked && finalLimit === ltvLimit },
+      { name: "② 집값 상한 (주택가격별 절대한도)", val: priceCap === Infinity ? maxRef : priceCap, text: priceCap === Infinity ? "제한 없음" : fmtMan(priceCap), isBind: !isBlocked && finalLimit === priceCap && priceCap < Infinity },
+      { name: `③ 소득 기준 한도 (DSR 40% · ${dsrRate}%)`, val: dsrLimit, text: fmtMan(dsrLimit), isBind: !isBlocked && finalLimit === dsrLimit }
     ];
     document.getElementById("barsArea").innerHTML = bars.map(b => {
       const pct = Math.min(100, Math.max(4, Math.round((b.val / maxRef) * 100)));
@@ -3345,6 +3826,22 @@
     document.getElementById("checklist").innerHTML = notes.map(n => `
       <div class="notice ${n.type}"><span class="notice-icon">${n.icon}</span><div>${n.text}</div></div>
     `).join("");
+
+    // 결과 상단 큰 상태 배지(가능/주의/불가) · 하단 고정 한도 바 · 상세 조건 요약 갱신
+    const mRiskCnt = notes.filter(n => n.type === "warn" || n.type === "danger").length;
+    const mStatus = isBlocked ? { cls: "bad", text: "불가" } : (mRiskCnt ? { cls: "warn", text: "주의" } : { cls: "ok", text: "가능" });
+    setStatusBadge("mortgageStatusBadge", "status-big", mStatus);
+    setStatusBadge("mortgageBarBadge", "status-big", mStatus);
+    const mBarVal = document.getElementById("mortgageBarValue");
+    if (mBarVal) mBarVal.textContent = isBlocked ? "취급 불가" : fmtMan(finalLimit);
+    const mHint = document.getElementById("mortgageDetailsHint");
+    if (mHint) {
+      const debtTxt = (Number(state.creditDebt) > 0 || Number(state.otherDebt) > 0) ? "기존 대출 있음" : "기존 대출 없음";
+      const rtTxt = state.rateType === "periodic" ? "5년 주기형" : state.rateType === "mixed" ? "5년 혼합형" : "변동형";
+      mHint.textContent = `${rtTxt} · 금리 ${Number(state.baseRate).toFixed(1)}% · 만기 ${effectiveYears}년 · ${debtTxt}`;
+    }
+    const mCheckHint = document.getElementById("mortgageCheckHint");
+    if (mCheckHint) mCheckHint.textContent = mRiskCnt ? `유의사항 ${mRiskCnt}건` : "이상 없음";
 
     lastMortgage = {
       ltvPct, ltvLimit, priceCap, dsrRate, stressRate, effectiveYears, dsrLimit,
@@ -3522,6 +4019,24 @@
     document.getElementById("jChecklist").innerHTML = jNotes.map(n => `
       <div class="notice ${n.type}"><span class="notice-icon">${n.icon}</span><div>${n.text}</div></div>
     `).join("");
+
+    // 결과 상단 큰 상태 배지(가능/주의/초과·불가) · 하단 고정 한도 바 · 상세 조건 요약 갱신
+    const jRiskCnt = jNotes.filter(n => n.type === "warn" || n.type === "danger").length;
+    const jRestricted = (state.jHousing === "multi") || (state.jHousing === "one_nonlived" && state.year2027);
+    const jStatus = isBlocked
+      ? { cls: "bad", text: jRestricted ? "불가" : "초과" }
+      : (jRiskCnt ? { cls: "warn", text: "주의" } : { cls: "ok", text: "가능" });
+    setStatusBadge("jeonseStatusBadge", "status-big", jStatus);
+    setStatusBadge("jeonseBarBadge", "status-big", jStatus);
+    const jBarVal = document.getElementById("jeonseBarValue");
+    if (jBarVal) jBarVal.textContent = isBlocked ? (jRestricted ? "보증 불가" : "한도 초과") : fmtMan(res.limit);
+    const jHint = document.getElementById("jeonseDetailsHint");
+    if (jHint) {
+      const crTxt = state.jCredit === "tier5" ? "신용점수 상위" : state.jCredit === "tier1" ? "신용점수 낮음" : "신용점수 보통";
+      jHint.textContent = `금리 ${Number(state.jRate).toFixed(1)}% · ${Number(state.jExistingAnnual) > 0 ? "기존 대출 있음" : "기존 대출 없음"} · ${crTxt}`;
+    }
+    const jCheckHint = document.getElementById("jeonseCheckHint");
+    if (jCheckHint) jCheckHint.textContent = jRiskCnt ? `유의사항 ${jRiskCnt}건` : "이상 없음";
 
     lastJeonse = {
       limit: res.limit,
@@ -3815,7 +4330,7 @@
     if (r.status === "ok") return `전세보증금 ${fmtMan1(r.deposit)} 이내 — 보증 가능`;
     if (r.status === "over") return `전세보증금 ${fmtMan1(r.deposit)}보다 ${fmtMan1(r.short)} 부족`;
     if (r.status === "block") {
-      const label = r.type === "house" ? "근저당" : "선순위 채권";
+      const label = r.type === "house" ? "근저당" : "먼저 잡힌 대출(선순위 근저당)";
       return `${label} ${fmtMan1(r.senior)} > 산정 주택가격 60% (${fmtMan1(r.gate)})`;
     }
     if (r.base > 0 && r.deposit <= 0) return "전세보증금을 입력하세요";
@@ -3837,7 +4352,7 @@
     lines.push(`· KB·부동산테크 시세: ${manOr(state.hKb, "미입력")}`);
     lines.push(`· 최근 실거래가: ${manOr(state.hDeal, "미입력")}`);
     lines.push(`· 감정평가액: ${manOr(state.hAppr, "미입력")}`);
-    lines.push(`· 선순위 채권(근저당): ${manOr(state.hSenior, "없음")}`);
+    lines.push(`· 먼저 잡힌 대출(선순위 근저당): ${manOr(state.hSenior, "없음")}`);
     if (type === "house") lines.push(`· 타 세입자 선순위 보증금: ${manOr(state.hOtherDep, "없음")}`);
     lines.push(`· 전세보증금: ${manOr(state.hDeposit, "미입력")}`);
     lines.push("");
@@ -3942,7 +4457,7 @@
             </div>
             <div class="price-amount mono${r.status === "na" ? " na" : ""}">${amountTxt}</div>
             <div class="price-sub">${housingSubOf(r)}</div>
-            <div class="price-basis">${housingBasisLine(r)}</div>
+            <details class="tile-basis"><summary>산정 근거 보기</summary><div class="price-basis">${housingBasisLine(r)}</div></details>
           </div>`;
       }).join("");
     }
@@ -3970,6 +4485,38 @@
           cmp.className = "fee-compare same";
         }
       }
+    }
+
+    // 결과 상단 큰 판정 배지(가능 / 초과 / 주의) + 한 줄 요약
+    const vbBadge = document.getElementById("hVerdictBadge");
+    const vbMain = document.getElementById("hVerdictMain");
+    if (vbBadge && vbMain) {
+      const usableV = results.filter(r => r.base > 0 && r.deposit > 0);
+      const okV = results.filter(r => r.status === "ok");
+      let vb;
+      if (!usableV.length) {
+        vb = { cls: "na", badge: "값 입력 필요", main: "주소와 집값을 넣으면 보증 가능 여부를 바로 알려드려요" };
+      } else if (okV.length) {
+        const bestV = usableV.reduce((a, b) => (b.limit > a.limit ? b : a));
+        if (usableV.length < 3) {
+          vb = { cls: "warn", badge: "주의", main: `일부 기관만 산정 가능 · ${okV.map(r => r.org).join(" · ")} 보증 가능 (최고 ${bestV.org} ${fmtMan1(bestV.limit)})` };
+        } else {
+          vb = { cls: "ok", badge: "가능", main: `${okV.map(r => r.org).join(" · ")} 보증 가능 · 가장 높은 한도 ${bestV.org} ${fmtMan1(bestV.limit)}` };
+        }
+      } else {
+        const hasBlockV = results.some(r => r.status === "block");
+        const bestV = usableV.reduce((a, b) => (b.limit > a.limit ? b : a));
+        if (usableV.length === 3) {
+          vb = hasBlockV
+            ? { cls: "over", badge: "초과", main: "3개 기관 모두 가입 어려움 — 선순위 근저당이 기준을 넘어요" }
+            : { cls: "over", badge: "초과", main: `3개 기관 모두 한도 초과 — 가장 높은 한도 ${bestV.org} ${fmtMan1(bestV.limit)} (${fmtMan1(bestV.short)} 부족)` };
+        } else {
+          vb = { cls: "over", badge: "초과", main: `입력된 가격 기준으로는 한도 초과 — ${bestV.org} ${fmtMan1(bestV.limit)}` };
+        }
+      }
+      vbBadge.textContent = vb.badge;
+      vbBadge.className = "verdict-badge " + vb.cls;
+      vbMain.textContent = vb.main;
     }
   }
 
@@ -4459,12 +5006,11 @@ ${paperHtml}
     });
     fitTabLabels();
     positionTabHighlight(true);
+    document.getElementById("panel-price").classList.toggle("hidden", state.activeTab !== "price");
     document.getElementById("panel-mortgage").classList.toggle("hidden", state.activeTab !== "mortgage");
     document.getElementById("panel-jeonse").classList.toggle("hidden", state.activeTab !== "jeonse");
-    document.getElementById("panel-jeonse-fee").classList.toggle("hidden", state.activeTab !== "jeonse");
-    document.getElementById("panel-regions").classList.toggle("hidden", state.activeTab !== "regions");
-    document.getElementById("panel-callguide").classList.toggle("hidden", state.activeTab !== "callguide");
     document.getElementById("panel-report").classList.toggle("hidden", state.activeTab !== "report");
+    document.body.classList.toggle("has-limit-bar", state.activeTab === "mortgage" || state.activeTab === "jeonse");
 
     const bindActive = (sel, val) => document.querySelectorAll(`${sel} .chip`).forEach(b => b.classList.toggle("active", b.dataset.val === val));
     bindActive("#regionGroup", state.region);
@@ -4483,6 +5029,10 @@ ${paperHtml}
     });
     const pcAddressEl = document.getElementById("pcAddress");
     if (pcAddressEl) pcAddressEl.value = state.hAddress || "";
+    const mAddrEl = document.getElementById("mAddr");
+    if (mAddrEl) mAddrEl.value = state.mAddr || "";
+    const jAddrEl = document.getElementById("jAddr");
+    if (jAddrEl) jAddrEl.value = state.jAddr || "";
     syncBasisUI();
     document.getElementById("gEcontract").checked = !!state.gEcontract;
     document.getElementById("gHfPref").checked = !!state.gHfPref;
@@ -4491,10 +5041,28 @@ ${paperHtml}
     if (state.activeTab === "report") renderReport();
   }
 
+  function switchTab(tab) {
+    const changed = state.activeTab !== tab;
+    state.activeTab = tab;
+    syncUI();
+    saveState();
+    if (changed) {
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (err) { window.scrollTo(0, 0); }
+    }
+  }
+
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.activeTab = btn.dataset.tab;
-      syncUI();
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // 매매·전세 탭의 주소 입력칸(집·시세에서 자동으로 채워지는 값)
+  [["mAddr", "#mAddr"], ["jAddr", "#jAddr"]].forEach(pair => {
+    const el = document.getElementById(pair[0]);
+    if (!el) return;
+    el.addEventListener("input", e => {
+      state[pair[0]] = e.target.value;
       saveState();
     });
   });
@@ -5338,13 +5906,63 @@ ${paperHtml}
     if (e.target.closest(".chip") && huState.hit) huRefreshTrade();
   });
 
-  document.getElementById("openPriceCheckBtn").addEventListener("click", () => {
+  function goPriceCheckTab() {
     const d = document.getElementById("priceCheckCalc");
     if (d) d.open = true;
-    const card = document.getElementById("priceCheckCard");
-    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    switchTab("price");
     computeHousingVerdict();
-  });
+  }
+  document.getElementById("openPriceCheckBtn").addEventListener("click", goPriceCheckTab);
+  const jGoPriceBtn = document.getElementById("jGoPriceBtn");
+  if (jGoPriceBtn) jGoPriceBtn.addEventListener("click", goPriceCheckTab);
+
+  // ===== 집·시세 → 매매 / 전세 빠른 연결 =====
+  function priceCarryPick() {
+    const kb = Math.max(0, Number(state.hKb) || 0);
+    const deal = Math.max(0, Number(state.hDeal) || 0);
+    const appr = Math.max(0, Number(state.hAppr) || 0);
+    const pub = Math.max(0, Number(state.hPublic) || 0);
+    if (kb > 0) return { val: kb, label: "KB·부동산테크 시세" };
+    if (deal > 0) return { val: deal, label: "최근 실거래가" };
+    if (appr > 0) return { val: appr, label: "감정평가액" };
+    if (pub > 0) return { val: pub, label: "공시가격" };
+    return null;
+  }
+  function goMortgageFromPrice() {
+    const addr = String(state.hAddress || "").trim();
+    if (addr) state.mAddr = addr;
+    const pick = priceCarryPick();
+    if (pick) state.housePrice = Math.round(pick.val);
+    switchTab("mortgage");
+    recomputeAll();
+    const msgs = [];
+    if (addr) msgs.push("집 주소");
+    if (pick) msgs.push(`${pick.label} ${fmtMan(pick.val)}을 매매가에 넣었어요`);
+    showToast(msgs.length ? msgs.join(" · ") : "매매 탭으로 이동했어요");
+  }
+  function goJeonseFromPrice() {
+    const addr = String(state.hAddress || "").trim();
+    if (addr) state.jAddr = addr;
+    const dep = Math.max(0, Number(state.hDeposit) || 0);
+    const curDep = Math.max(0, Number(state.jDeposit) || 0);
+    let depFilled = false;
+    // 전세 탭에 이미 입력한 보증금이 있으면 유지하고, 기본값(5억) 그대로일 때만 집·시세의 보증금을 넣는다
+    if (dep > 0 && curDep === Number(DEFAULT_STATE.jDeposit) && dep !== curDep) {
+      state.jDeposit = dep;
+      state.hDeposit = dep;
+      depFilled = true;
+    }
+    switchTab("jeonse");
+    recomputeAll();
+    const msgs = [];
+    if (addr) msgs.push("전셋집 주소");
+    if (depFilled) msgs.push(`전세보증금 ${fmtMan(dep)}`);
+    showToast(msgs.length ? msgs.join(" · ") + "을 채웠어요" : "전세 탭으로 이동했어요");
+  }
+  const priceGoMortgageBtn = document.getElementById("priceGoMortgage");
+  if (priceGoMortgageBtn) priceGoMortgageBtn.addEventListener("click", goMortgageFromPrice);
+  const priceGoJeonseBtn = document.getElementById("priceGoJeonse");
+  if (priceGoJeonseBtn) priceGoJeonseBtn.addEventListener("click", goJeonseFromPrice);
 
   document.getElementById("openFeeCalcBtn").addEventListener("click", () => {
     const d = document.getElementById("guaranteeFeeCalc");
@@ -5548,10 +6166,8 @@ ${paperHtml}
     const btn = e.target.closest(".apply-btn");
     if (!btn) return;
     state.region = btn.dataset.setRegion;
-    state.activeTab = "mortgage";
     if ((state.region === "regulated" || state.region === "metro") && state.loanYears > 30) state.loanYears = 30;
-    syncUI();
-    saveState();
+    switchTab("mortgage");
     recomputeAll();
   });
 
@@ -5610,10 +6226,54 @@ ${paperHtml}
     }
     const goto = e.target.closest("[data-goto]");
     if (goto) {
-      state.activeTab = goto.dataset.goto;
-      syncUI();
-      saveState();
+      switchTab(goto.dataset.goto);
     }
+  });
+
+  // ===== 전화상담 멘트 복사 =====
+  function callGuideText(list, title) {
+    const lines = [title];
+    list.forEach(s => {
+      lines.push("");
+      lines.push(s.title);
+      lines.push(s.quote);
+      lines.push("→ " + s.tip);
+    });
+    return lines.join("\n");
+  }
+  const copyCallBuyBtn = document.getElementById("copyCallBuy");
+  if (copyCallBuyBtn) copyCallBuyBtn.addEventListener("click", async () => {
+    const ok = await copyPlainText(callGuideText(CALL_BUY_STEPS, "🏠 매매(주담대) 은행 전화 멘트"));
+    showToast(ok ? "매매 전화 멘트를 복사했어요" : "복사가 안 돼요. 다시 한 번 눌러 주세요");
+  });
+  const copyCallJeonseBtn = document.getElementById("copyCallJeonse");
+  if (copyCallJeonseBtn) copyCallJeonseBtn.addEventListener("click", async () => {
+    const ok = await copyPlainText(callGuideText(CALL_JEONSE_STEPS, "🔑 전세(전세대출) 은행 전화 멘트"));
+    showToast(ok ? "전세 전화 멘트를 복사했어요" : "복사가 안 돼요. 다시 한 번 눌러 주세요");
+  });
+
+  // ===== 결과지 탭 서브 탭 (📄 요약지 · 📍 규제지역 · 📞 전화상담) =====
+  let reportSubtab = "sheet";
+  function setReportSubtab(name) {
+    if (["sheet", "regions", "callguide"].indexOf(name) < 0) name = "sheet";
+    reportSubtab = name;
+    document.querySelectorAll(".subtab-btn").forEach(b => {
+      const on = b.dataset.subtab === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const sheetPanel = document.getElementById("reportSheetPanel");
+    if (sheetPanel) sheetPanel.classList.toggle("hidden", name !== "sheet");
+    const regionsPanel = document.getElementById("panel-regions");
+    if (regionsPanel) regionsPanel.classList.toggle("hidden", name !== "regions");
+    const callPanel = document.getElementById("panel-callguide");
+    if (callPanel) callPanel.classList.toggle("hidden", name !== "callguide");
+  }
+  document.querySelectorAll(".subtab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setReportSubtab(btn.dataset.subtab);
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (err) { window.scrollTo(0, 0); }
+    });
   });
 
   // ===== 결과지 바인딩 =====
@@ -5649,6 +6309,7 @@ ${paperHtml}
     if (reportOpts.type !== "both") reportOpts.type = btn.dataset.makeReport;
     saveReportOptions();
     state.activeTab = "report";
+    setReportSubtab("sheet");
     syncUI();
     syncReportInputs();
     saveState();
@@ -5906,6 +6567,7 @@ ${paperHtml}
   loadReportOptions();
   syncReportInputs();
   renderCallGuide();
+  setReportSubtab("sheet");
   syncUI();
   recomputeAll();
   syncRates();   // 백그라운드에서 rates.json 확인 (실패해도 조용히 내장값 사용)
