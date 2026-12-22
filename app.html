@@ -76,6 +76,13 @@
     --addr-input-bg: #ffffff;
     --addr-input-border: #1d5fc4;
     --addr-input-ring: rgba(29, 95, 196, 0.22);
+    --fold-accent: #1d5fc4;
+    --fold-accent-fg: #ffffff;
+    --fold-open: #0f766e;
+    --fold-open-fg: #ffffff;
+    --fold-bg: #eef4fd;
+    --fold-bg-open: #e0edfc;
+    --fold-border: #a9c3e6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -104,6 +111,13 @@
       --addr-input-bg: #08192b;
       --addr-input-border: #38bdf8;
       --addr-input-ring: rgba(56, 189, 248, 0.28);
+      --fold-accent: #38bdf8;
+      --fold-accent-fg: #062231;
+      --fold-open: #2dd4bf;
+      --fold-open-fg: #052e1b;
+      --fold-bg: #12263f;
+      --fold-bg-open: #17324f;
+      --fold-border: #2e5b85;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -890,9 +904,10 @@
   /* ===== 1주택자 전세대출 '이자상환분 DSR' 쉽게 보기 (안내 아코디언) ===== */
   .dsr-guide {
     margin-top: 10px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--fold-border);
+    border-radius: 14px;
     background: var(--surface-2);
+    overflow: hidden;
   }
   .dsr-guide > summary {
     list-style: none;
@@ -900,24 +915,39 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
+    min-height: 50px;
     padding: 11px 13px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 13.5px;
+    font-weight: 800;
     color: var(--text);
     line-height: 1.4;
+    background: var(--fold-bg);
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
   }
   .dsr-guide > summary::-webkit-details-marker { display: none; }
   .dsr-guide > summary::after {
-    content: "▾";
+    content: "펼치기 ▾";
     flex: 0 0 auto;
-    font-size: 12px;
-    color: var(--text-muted);
-    transition: transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 32px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--fold-accent);
+    color: var(--fold-accent-fg);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .dsr-guide[open] > summary::after { transform: rotate(180deg); }
-  .dsr-guide[open] > summary { border-bottom: 1px solid var(--border); }
+  .dsr-guide[open] > summary::after { content: "접기 ▴"; background: var(--fold-open); color: var(--fold-open-fg); }
+  .dsr-guide[open] > summary { border-bottom: 1px solid var(--fold-border); background: var(--fold-bg-open); }
   .dsr-guide:not([open]) .dsr-guide-body { display: none; }
   .dsr-guide-body {
     display: flex;
@@ -969,25 +999,43 @@
     list-style: none;
     cursor: pointer;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px 10px;
+    min-height: 52px;
+    padding: 12px 13px;
+    border: 1.5px solid var(--fold-border);
+    border-radius: 14px;
+    background: var(--fold-bg);
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fee-details[open] > summary {
+    border-color: var(--fold-accent);
+    background: var(--fold-bg-open);
   }
   .fee-details > summary::-webkit-details-marker { display: none; }
-  .fee-summary-main { min-width: 0; }
-  .fee-summary-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .fee-summary-main { min-width: 0; flex: 1 1 auto; }
+  .fee-summary-title { display: block; font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--text); }
   .fee-summary-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
   .fee-summary-hint {
     flex: 0 0 auto;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--navy);
-    background: var(--navy-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--fold-accent-fg);
+    background: var(--fold-accent);
     border-radius: 999px;
-    padding: 5px 10px;
+    padding: 6px 12px;
     white-space: nowrap;
   }
+  .fee-details[open] .fee-summary-hint { background: var(--fold-open); color: var(--fold-open-fg); }
   .fee-details[open] .fee-hint-open { display: none; }
   .fee-details:not([open]) .fee-hint-close { display: none; }
   .fee-details:not([open]) .fee-body { display: none; }
@@ -1515,8 +1563,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    margin-left: auto;
   }
-  .fee-summary-actions .reset-link { padding: 4px 8px; font-size: 11.5px; }
+  .fee-summary-actions .reset-link { min-height: 34px; padding: 6px 10px; font-size: 12px; }
 
   /* ===== 초기화 안내 토스트 ===== */
   .toast {
@@ -2016,40 +2065,59 @@
   /* 접이식 상세 조건 */
   .more-details {
     margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
   }
   .more-details > summary {
     list-style: none;
     cursor: pointer;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 8px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy);
+    gap: 10px;
+    min-height: 54px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--fold-border);
+    border-radius: 14px;
+    background: var(--fold-bg);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.35;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   .more-details > summary::-webkit-details-marker { display: none; }
+  .more-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .more-title { color: var(--text); font-weight: 800; }
   .more-details > summary::after {
-    content: "▾";
+    content: "펼치기 ▾";
     flex: 0 0 auto;
-    font-size: 12px;
-    color: var(--text-muted);
-    transition: transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 32px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--fold-accent);
+    color: var(--fold-accent-fg);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .more-details[open] > summary::after { transform: rotate(180deg); }
-  .more-details[open] > summary { margin-bottom: 12px; }
+  .more-details[open] > summary {
+    margin-bottom: 12px;
+    border-color: var(--fold-accent);
+    background: var(--fold-bg-open);
+  }
+  .more-details[open] > summary::after { content: "접기 ▴"; background: var(--fold-open); color: var(--fold-open-fg); }
   .more-details-hint {
     min-width: 0;
-    margin-left: auto;
-    text-align: right;
     font-size: 11.5px;
     font-weight: 600;
     color: var(--text-muted);
+    text-align: left;
     word-break: keep-all;
   }
   .more-details > .details-body { min-width: 0; }
@@ -2060,34 +2128,52 @@
     list-style: none;
     cursor: pointer;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 3px 10px;
-    padding: 14px 16px;
+    gap: 10px;
+    min-height: 62px;
+    padding: 13px 16px;
+    background: var(--fold-bg);
+    border-radius: 15px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--text);
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   .fold-card > .fold-summary::-webkit-details-marker { display: none; }
+  .fold-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .fold-title { color: var(--text); font-weight: 800; }
   .fold-card > .fold-summary::after {
-    content: "▾";
+    content: "펼치기 ▾";
     flex: 0 0 auto;
-    font-size: 12px;
-    color: var(--text-muted);
-    transition: transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 80px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--fold-accent);
+    color: var(--fold-accent-fg);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .fold-card[open] > .fold-summary::after { transform: rotate(180deg); }
-  .fold-card[open] > .fold-summary { border-bottom: 1px solid var(--border); }
+  .fold-card[open] > .fold-summary {
+    border-radius: 15px 15px 0 0;
+    border-bottom: 1px solid var(--fold-border);
+    background: var(--fold-bg-open);
+  }
+  .fold-card[open] > .fold-summary::after { content: "접기 ▴"; background: var(--fold-open); color: var(--fold-open-fg); }
   .fold-card > .fold-body { padding: 14px 16px; min-width: 0; }
   .fold-hint {
-    margin-left: auto;
-    text-align: right;
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-muted);
+    text-align: left;
     word-break: keep-all;
   }
 
@@ -2196,23 +2282,38 @@
     line-height: 1.45;
     word-break: keep-all;
   }
-  .tile-basis { margin-top: 6px; }
+  .tile-basis { margin-top: 8px; }
   .tile-basis > summary {
     list-style: none;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-muted);
-    padding: 2px 0;
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1.5px solid var(--fold-border);
+    border-radius: 999px;
+    background: var(--fold-bg);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--fold-accent);
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .tile-basis > summary::-webkit-details-marker { display: none; }
-  .tile-basis > summary::after { content: "▾"; font-size: 10px; }
-  .tile-basis[open] > summary::after { transform: rotate(180deg); }
-  .tile-basis .price-basis { margin-top: 4px; }
+  .tile-basis[open] > summary {
+    background: var(--fold-open);
+    border-color: var(--fold-open);
+    color: var(--fold-open-fg);
+  }
+  .tile-basis .tb-open { display: inline; }
+  .tile-basis .tb-close { display: none; }
+  .tile-basis[open] .tb-open { display: none; }
+  .tile-basis[open] .tb-close { display: inline; }
+  .tile-basis .price-basis { margin-top: 5px; }
 
   /* 하단 고정 최종 한도 요약 바 */
   .limit-bar {
@@ -2416,8 +2517,8 @@
         <span class="fee-summary-actions">
           <button type="button" class="reset-link fee-reset" id="resetPriceBtn" title="주택가격 판정 입력값을 기본값으로 초기화">↺ 초기화</button>
           <span class="fee-summary-hint">
-            <span class="fee-hint-open">입력 열기</span>
-            <span class="fee-hint-close">접기</span>
+            <span class="fee-hint-open">입력 열기 ▾</span>
+            <span class="fee-hint-close">접기 ▴</span>
           </span>
         </span>
       </summary>
@@ -2469,7 +2570,7 @@
           </div>
 
           <details class="more-details" id="priceMoreDetails">
-            <summary>⚙️ 시세·감정가 등 추가 가격 넣기 <span class="more-details-hint">KB시세 · 실거래가 · 감정가 · 선순위 근저당</span></summary>
+            <summary><span class="more-main"><span class="more-title">⚙️ 시세·감정가 등 추가 가격 넣기</span> <span class="more-details-hint">KB시세 · 실거래가 · 감정가 · 선순위 근저당</span></span></summary>
             <div class="details-body">
           <div class="two-col field">
             <div>
@@ -2676,7 +2777,7 @@
       </div>
 
       <details class="more-details" id="mortgageDetails">
-        <summary>⚙️ 상세 조건 열기 <span class="more-details-hint" id="mortgageDetailsHint">5년 주기형 · 금리 5.1% · 만기 30년 · 기존 대출 없음</span></summary>
+        <summary><span class="more-main"><span class="more-title">⚙️ 상세 조건 열기</span> <span class="more-details-hint" id="mortgageDetailsHint">5년 주기형 · 금리 5.1% · 만기 30년 · 기존 대출 없음</span></span></summary>
         <div class="details-body">
 
       <div class="field">
@@ -2795,7 +2896,7 @@
     </section>
 
     <details class="card fold-card" id="mortgageBarsCard">
-      <summary class="fold-summary"><span>📊 한도 비교 · 산정 근거 보기</span><span class="fold-hint">집값 기준 · 상한 · 소득 기준 중 가장 작은 금액</span></summary>
+      <summary class="fold-summary"><span class="fold-main"><span class="fold-title">📊 한도 비교 · 산정 근거 보기</span><span class="fold-hint">집값 기준 · 상한 · 소득 기준 중 가장 작은 금액</span></span></summary>
       <div class="fold-body">
       <div id="barsArea"></div>
 
@@ -2824,7 +2925,7 @@
     </details>
 
     <details class="card fold-card" id="mortgageCheckCard">
-      <summary class="fold-summary"><span>✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="mortgageCheckHint">체크리스트 보기</span></summary>
+      <summary class="fold-summary"><span class="fold-main"><span class="fold-title">✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="mortgageCheckHint">체크리스트 보기</span></span></summary>
       <div class="fold-body">
         <div class="notice-list" id="checklist"></div>
         <button type="button" class="action-btn" data-make-report="mortgage">📄 이 조건으로 상담 결과지 만들기 →</button>
@@ -2963,7 +3064,7 @@
       </div>
 
       <details class="more-details" id="jeonseDetails">
-        <summary>⚙️ 상세 조건 열기 <span class="more-details-hint" id="jeonseDetailsHint">연 4.9% · 기존 대출 없음 · 신용점수 상위</span></summary>
+        <summary><span class="more-main"><span class="more-title">⚙️ 상세 조건 열기</span> <span class="more-details-hint" id="jeonseDetailsHint">연 4.9% · 기존 대출 없음 · 신용점수 상위</span></span></summary>
         <div class="details-body">
 
       <div class="two-col field">
@@ -3071,7 +3172,7 @@
     </section>
 
     <details class="card fold-card" id="jeonseCompareCard">
-      <summary class="fold-summary"><span>📊 보증기관별 한도 비교</span><span class="fold-hint">HF · HUG · SGI</span></summary>
+      <summary class="fold-summary"><span class="fold-main"><span class="fold-title">📊 보증기관별 한도 비교</span><span class="fold-hint">HF · HUG · SGI</span></span></summary>
       <div class="fold-body">
 <table class="g-table">
         <thead>
@@ -3087,7 +3188,7 @@
     </details>
 
     <details class="card fold-card" id="jeonseCheckCard">
-      <summary class="fold-summary"><span>✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="jeonseCheckHint">체크리스트 보기</span></summary>
+      <summary class="fold-summary"><span class="fold-main"><span class="fold-title">✅ 계약 전 꼭 챙길 것</span><span class="fold-hint" id="jeonseCheckHint">체크리스트 보기</span></span></summary>
       <div class="fold-body">
         <div class="notice-list" id="jChecklist"></div>
         <button type="button" class="action-btn" data-make-report="jeonse">📄 이 조건으로 상담 결과지 만들기 →</button>
@@ -3105,8 +3206,8 @@
         <span class="fee-summary-actions">
           <button type="button" class="reset-link fee-reset" id="resetFeeBtn" title="보증료 계산기 입력값을 기본값으로 초기화">↺ 초기화</button>
           <span class="fee-summary-hint">
-            <span class="fee-hint-open">계산기 열기</span>
-            <span class="fee-hint-close">접기</span>
+            <span class="fee-hint-open">계산기 열기 ▾</span>
+            <span class="fee-hint-close">접기 ▴</span>
           </span>
         </span>
       </summary>
@@ -4457,7 +4558,7 @@
             </div>
             <div class="price-amount mono${r.status === "na" ? " na" : ""}">${amountTxt}</div>
             <div class="price-sub">${housingSubOf(r)}</div>
-            <details class="tile-basis"><summary>산정 근거 보기</summary><div class="price-basis">${housingBasisLine(r)}</div></details>
+            <details class="tile-basis"><summary><span class="tb-open">근거 펼치기 ▾</span><span class="tb-close">접기 ▴</span></summary><div class="price-basis">${housingBasisLine(r)}</div></details>
           </div>`;
       }).join("");
     }
