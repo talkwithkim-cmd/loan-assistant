@@ -1134,6 +1134,219 @@
   footer.site a { color: #dfeaf5; text-decoration: none; font-weight: 700; }
   footer.site .copy { margin-top: 16px; font-size: 12px; color: #8fa4b9; }
 
+  /* ---------- 실전 사용 안내 (전세 60초 · 매매 90초) ---------- */
+  .sim-tabs { position: relative; }
+  .sim-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .sim-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .sim-tabbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: #eef3f8;
+    border-bottom: 1px solid var(--line);
+  }
+  .sim-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 11px 8px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.35;
+    color: var(--sub);
+    font-weight: 800;
+    font-size: 14.5px;
+    letter-spacing: -0.02em;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .sim-tab b { font-weight: 900; }
+  .sim-tab .sim-tab-sub { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+  .sim-tab:hover { background: rgba(255, 255, 255, .65); color: var(--navy); }
+  #simTabJeonse:checked ~ .sim-box .sim-tabbar label[for="simTabJeonse"],
+  #simTabMortgage:checked ~ .sim-box .sim-tabbar label[for="simTabMortgage"] {
+    background: #fff;
+    color: var(--navy);
+    border-color: var(--teal);
+    box-shadow: 0 3px 10px rgba(15, 118, 110, .16);
+  }
+  #simTabJeonse:checked ~ .sim-box .sim-tabbar label[for="simTabJeonse"] .sim-tab-sub,
+  #simTabMortgage:checked ~ .sim-box .sim-tabbar label[for="simTabMortgage"] .sim-tab-sub { color: var(--teal); }
+  #simTabJeonse:focus-visible ~ .sim-box .sim-tabbar label[for="simTabJeonse"],
+  #simTabMortgage:focus-visible ~ .sim-box .sim-tabbar label[for="simTabMortgage"] { outline: 3px solid rgba(15, 118, 110, .35); outline-offset: 2px; }
+  .sim-panel { display: none; padding: 20px 16px 22px; }
+  #simTabJeonse:checked ~ .sim-box .sim-panel-jeonse { display: block; }
+  #simTabMortgage:checked ~ .sim-box .sim-panel-mortgage { display: block; }
+  .sim-scene {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--teal-soft);
+    border: 1px solid #cbe6e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .sim-scene-tag {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    background: var(--teal);
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-top: 2px;
+  }
+  .sim-scene p { font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.55; letter-spacing: -0.02em; }
+  .sim-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sub);
+  }
+  .sim-flow span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .sim-flow i { font-style: normal; color: var(--muted); font-weight: 800; }
+  .sim-steps { display: grid; gap: 12px; margin-top: 16px; }
+  .sim-step { border: 1px solid var(--line); border-radius: 14px; padding: 15px 14px 14px; background: #fff; }
+  .sim-step-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .sim-step-no {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 900;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sim-step-head h3 {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .sim-tabname {
+    display: inline-block;
+    background: #eff4f9;
+    border: 1px solid #e1eaf3;
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 13px;
+    color: #375168;
+    font-weight: 800;
+  }
+  .sim-time {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .sim-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sim-actions { display: grid; gap: 6px; margin-top: 10px; }
+  .sim-actions li { position: relative; padding-left: 15px; font-size: 14px; color: var(--sub); line-height: 1.62; }
+  .sim-actions li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal-2);
+  }
+  .sim-actions b { color: var(--ink); font-weight: 800; }
+  .sim-code {
+    font-family: inherit;
+    background: #f1f5f9;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .sim-badge { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 900; vertical-align: 1px; }
+  .sim-badge.over { background: #fee2e2; color: #b91c1c; }
+  .sim-badge.ok { background: var(--teal-soft); color: var(--teal); }
+  .sim-say { margin-top: 10px; background: var(--amber-soft); border-left: 3px solid #f0b45e; border-radius: 8px; padding: 9px 12px; }
+  .sim-say span { display: block; font-size: 11px; font-weight: 900; color: var(--amber); margin-bottom: 2px; }
+  .sim-say p { font-size: 13.5px; color: #6b4310; line-height: 1.6; font-weight: 600; }
+  .sim-reasons { display: grid; gap: 6px; margin-top: 8px; }
+  .sim-reasons li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 8px;
+    background: #f7f9fc;
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .sim-reasons .k { color: var(--sub); font-weight: 700; }
+  .sim-reasons .v { color: var(--ink); font-weight: 900; margin-left: auto; }
+  .sim-reasons li.hit { background: #fef3f2; border-color: #f5c8c4; }
+  .sim-reasons li.hit .v { color: #b91c1c; }
+  .sim-hit { font-size: 11px; font-weight: 900; color: #b91c1c; background: #fee2e2; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+  .sim-tip {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 12px;
+    background: #f1f6ff;
+    border: 1px solid #d5e4fb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #2b4a72;
+    line-height: 1.6;
+  }
+  .sim-tip b { color: #17395f; }
+  .sim-foot { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 8px; }
+  .sim-check { font-size: 13.5px; color: var(--ink); line-height: 1.65; font-weight: 700; }
+  .sim-check a { color: var(--teal); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .sim-note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .sim-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+  .sim-cta .btn { font-size: 14px; padding: 12px 18px; }
+  .sim-cta-note { font-size: 12px; color: var(--muted); }
+  @media (min-width: 640px) {
+    .sim-panel { padding: 24px 24px 26px; }
+    .sim-tab { font-size: 15.5px; padding: 13px 12px; }
+    .sim-tab .sim-tab-sub { font-size: 12px; }
+    .sim-step { padding: 17px 18px 16px; }
+  }
+  @media (min-width: 980px) {
+    .sim-panel-jeonse .sim-steps { grid-template-columns: repeat(3, 1fr); }
+    .sim-panel-mortgage .sim-steps { grid-template-columns: 1fr 1fr; }
+    .sim-scene p { font-size: 15.5px; }
+    .sim-actions li { font-size: 14px; }
+  }
+
   .hidden { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -1158,6 +1371,7 @@
     </a>
     <div class="nav-links">
       <a href="#features">기능</a>
+      <a href="#guide-sim">실전 사용법</a>
       <a href="#preview">결과지</a>
       <a href="#pricing">요금 안내</a>
       <a href="#faq">자주 묻는 질문</a>
@@ -1342,6 +1556,162 @@
     </div>
   </section>
 
+  <!-- SIMULATION: 실전 사용 안내 -->
+  <section class="sec" id="guide-sim">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">실전 사용 안내 · 손님 응대 시뮬레이션</span>
+        <h2 class="sec-title">손님이 “대출 되나요?” 물으면,<br>이 순서대로 60초·90초</h2>
+        <p class="sec-desc">전세와 매매, 손님이 가장 많이 묻는 두 가지 상황을 사장님 폰 화면 순서 그대로 정리했습니다. 아래 탭을 눌러 바로 따라 해 보세요.</p>
+      </div>
+
+      <div class="sim-tabs">
+        <input type="radio" name="simTab" id="simTabJeonse" class="sim-radio" checked aria-label="전세 손님 응대 60초">
+        <input type="radio" name="simTab" id="simTabMortgage" class="sim-radio" aria-label="매매 손님 응대 90초">
+        <div class="sim-box">
+          <div class="sim-tabbar" aria-label="실전 사용 안내 선택">
+            <label for="simTabJeonse" class="sim-tab"><b>🔑 전세 손님 · 60초</b><span class="sim-tab-sub">집·시세 → 전세 → 결과지</span></label>
+            <label for="simTabMortgage" class="sim-tab"><b>🏠 매매 손님 · 90초</b><span class="sim-tab-sub">집·시세 → 매매 → 결과지</span></label>
+          </div>
+
+          <!-- 전세 60초 -->
+          <div class="sim-panel sim-panel-jeonse" aria-label="전세 손님 응대 60초">
+            <div class="sim-scene">
+              <span class="sim-scene-tag">상황</span>
+              <p>“은행동 남경빌라 101호 전세 1억 3천인데, 대출 돼요?”</p>
+            </div>
+
+            <ol class="sim-steps">
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">1</span>
+                  <h3><span class="sim-tabname">🔎 집·시세</span><span class="sim-sub">첫 화면</span><span class="sim-time">약 15초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li>주소 칸에 <span class="sim-code">은행동 1379-2 남경빌라 101호</span> 입력 → <b>🔎 공시가격 검색</b> → <b>101호</b> 선택</li>
+                  <li><b>공시가격 8,940만 원</b> 자동 입력 + <b>건축물대장(5세대·1991년)</b>·<b>최근 실거래가</b> 표시</li>
+                  <li><b>전세보증금</b> 칸에 <span class="sim-code">13000</span> 입력 → 큰 배지 <span class="sim-badge over">초과</span> 확인</li>
+                  <li>HUG·HF <b>1억 1,264만 원</b> / SGI <b>1억 460만 원</b> — 약 <b>1,736만 원</b> 초과</li>
+                </ul>
+                <div class="sim-say">
+                  <span>사장님 한마디</span>
+                  <p>“이 집은 공시가 기준이라 1억 1,264만 원까지만 보증이 돼요. 1,700만 원 정도 깎거나, 다른 집 보셔야 해요.”</p>
+                </div>
+              </li>
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">2</span>
+                  <h3><span class="sim-tabname">🔑 전세</span><span class="sim-time">약 20초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li><b>이 집으로 전세 계산 →</b> 버튼 탭 <span class="sim-sub">(주소·보증금 자동 전달)</span></li>
+                  <li>손님 조건만 입력: <b>보유주택</b>(무주택) · <b>연소득</b>(예: 4,000만 원)</li>
+                  <li>하단 <b>실시간 고정 한도 바</b>에서 예상 전세대출 한도 확인</li>
+                  <li>보증료가 궁금하면 <b>계산기 열기 ▾</b>로 HUG·HF 보증료 비교</li>
+                </ul>
+              </li>
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">3</span>
+                  <h3><span class="sim-tabname">📄 결과지</span><span class="sim-time">약 15초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li><b>요약지</b> 복사해서 손님 카톡으로 전송</li>
+                  <li>은행 확인이 필요하면 <b>📞 전화상담</b> 서브 탭 멘트 복사</li>
+                </ul>
+              </li>
+            </ol>
+
+            <div class="sim-foot">
+              <p class="sim-check">💡 <b>계약 전 필수 체크</b> — 위반건축물 여부(<a href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24 ↗</a> · <a href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터 ↗</a>)와 등기부 근저당 확인</p>
+              <p class="sim-note">※ 위 예시 수치(남경빌라 101호 공시가격 8,940만 원 기준)는 이해를 돕기 위한 참고용입니다. 실제 보증 가능 여부·한도는 보증기관 심사에 따라 달라집니다.</p>
+            </div>
+            <div class="sim-cta">
+              <a class="btn btn-primary" href="./app.html">계산기 바로 열기 →</a>
+              <span class="sim-cta-note">설치·가입 없이 바로 열립니다</span>
+            </div>
+          </div>
+
+          <!-- 매매 90초 -->
+          <div class="sim-panel sim-panel-mortgage" aria-label="매매 손님 응대 90초">
+            <div class="sim-scene">
+              <span class="sim-scene-tag">상황</span>
+              <p>“규제지역 10억짜리 집을 무주택으로 사려는데, 연봉 8천이면 대출 얼마 나오고 현금 얼마 필요해요?”</p>
+            </div>
+
+            <ol class="sim-steps">
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">1</span>
+                  <h3><span class="sim-tabname">🔎 집·시세</span><span class="sim-time">약 15초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li>주소 검색으로 <b>공시가격·건축물대장·실거래가</b> 확인</li>
+                  <li>아파트 매매는 실제 시세(KB·실거래가)가 기준 → <b>시세·감정가 등 추가 가격 넣기</b> <b>펼치기 ▾</b>에서 매매가 <span class="sim-code">10억</span> 입력</li>
+                  <li><b>🏠 이 집으로 매매(주담대) 계산 →</b> 탭 <span class="sim-sub">(주소·집값 자동 전달)</span></li>
+                </ul>
+              </li>
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">2</span>
+                  <h3><span class="sim-tabname">🏠 매매</span><span class="sim-sub">핵심 조건</span><span class="sim-time">약 30초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li><b>규제지역</b> / <b>무주택</b> / 매수 가격 <span class="sim-code">10억</span> / 연소득 <span class="sim-code">8,000만</span> 확인</li>
+                  <li>하단 고정 바에 <span class="sim-badge ok">가능</span> <b>최종 예상 한도 4억 원</b> 표시</li>
+                  <li>필요 현금은 약 <b>6억 원</b> <span class="sim-sub">(부대비용 별도)</span></li>
+                </ul>
+              </li>
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">3</span>
+                  <h3><span class="sim-tabname">🏠 매매</span><span class="sim-sub">심화</span><span class="sim-time">약 30초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li><b>상세 조건 열기</b> <b>펼치기 ▾</b> → 금리 유형 <b>5년 주기형 5.1% · 만기 30년</b> + 기존 대출 입력</li>
+                  <li><b>한도 비교 · 산정 근거 보기</b> <b>펼치기 ▾</b> → 어떤 기준에 걸렸는지 확인</li>
+                </ul>
+                <ul class="sim-reasons">
+                  <li class="hit"><span class="k">집값 기준 한도 (LTV 40%)</span><span class="v">4억 원</span><span class="sim-hit">← 여기서 걸림</span></li>
+                  <li><span class="k">집값 상한 (주택가격별 절대한도)</span><span class="v">6억 원</span></li>
+                  <li><span class="k">소득 기준 한도 (DSR 40% · 스트레스 6%)</span><span class="v">4억 4,477만 원</span></li>
+                </ul>
+                <div class="sim-say">
+                  <span>사장님 한마디</span>
+                  <p>“연봉은 4억 4천대까지 되는데, 규제지역이라 집값의 40%인 4억 원에 걸려요. 기존 대출 넣으시면 더 줄 수 있고요.”</p>
+                </div>
+              </li>
+              <li class="sim-step">
+                <div class="sim-step-head">
+                  <span class="sim-step-no">4</span>
+                  <h3><span class="sim-tabname">📄 결과지</span><span class="sim-time">약 15초</span></h3>
+                </div>
+                <ul class="sim-actions">
+                  <li><b>요약지</b> 복사 후 손님 카톡으로 전송</li>
+                  <li><b>📍 규제지역</b> · <b>📞 전화상담</b> 서브 탭 멘트 활용</li>
+                </ul>
+              </li>
+            </ol>
+
+            <div class="sim-tip">
+              <span aria-hidden="true">🗓️</span>
+              <p><b>팁</b> — 2027년 입주·잔금 예정이라면 상단 <b>2027 예정</b> 토글로 바뀐 기준까지 함께 비교해 보세요.</p>
+            </div>
+
+            <div class="sim-foot">
+              <p class="sim-check">💡 <b>계약 전 필수 체크</b> — 등기부 근저당과 위반건축물 여부(<a href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24 ↗</a> · <a href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터 ↗</a>) 확인</p>
+              <p class="sim-note">※ 위 예시 수치는 2026년 현재 기준·5대 은행 평균 금리(주담대 5.1%)로 계산한 참고용입니다. 실제 한도는 금융기관 심사에 따라 달라집니다.</p>
+            </div>
+            <div class="sim-cta">
+              <a class="btn btn-primary" href="./app.html">계산기 바로 열기 →</a>
+              <span class="sim-cta-note">설치·가입 없이 바로 열립니다</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PREVIEW -->
   <section class="sec preview" id="preview">
     <div class="wrap preview-grid">
@@ -1435,7 +1805,7 @@
           <div class="how-no">1</div>
           <div>
             <h3>계산기 열기</h3>
-            <p>위의 <a href="./app.html" style="color:var(--teal);font-weight:700">계산기 바로 써보기</a>를 누르면 주담대·전세대출·규제지역 판정 화면이 바로 열립니다. 무료이고 가입도 필요 없습니다.</p>
+            <p>위의 <a href="./app.html" style="color:var(--teal);font-weight:700">계산기 바로 써보기</a>를 누르면 <b>🔎 집·시세 · 🏠 매매 · 🔑 전세 · 📄 결과지</b> 4개 탭이 바로 열립니다. 무료이고 가입도 필요 없습니다.</p>
           </div>
         </article>
         <article class="how">
@@ -1462,7 +1832,7 @@
       <div class="try-band">
         <div>
           <h3>설치도, 가입도 없습니다. 지금 이 기기에서 바로 계산해 보세요</h3>
-          <p>주담대·전세대출·규제지역 판정까지 5개 화면 그대로 열립니다. 금리를 몰라도 괜찮습니다 — 2026.12.21 기준 5대 은행 평균 금리(주담대 5.1%·전세 4.9%)가 기본값으로 들어 있고, 우대·평균·보수적 버튼으로 바로 바꿀 수 있습니다. 입력한 조건은 쓰시는 기기 브라우저에만 저장됩니다.</p>
+          <p><b>🔎 집·시세 · 🏠 매매 · 🔑 전세 · 📄 결과지</b> 4개 탭이 그대로 열립니다. 금리를 몰라도 괜찮습니다 — 2026.12.21 기준 5대 은행 평균 금리(주담대 5.1%·전세 4.9%)가 기본값으로 들어 있고, 우대·평균·보수적 버튼으로 바로 바꿀 수 있습니다. 입력한 조건은 쓰시는 기기 브라우저에만 저장됩니다.</p>
         </div>
         <div class="try-links">
           <a class="btn" href="./app.html">계산기 열기 →</a>
@@ -1488,6 +1858,7 @@
           <div class="plan-period">웹에서 바로 사용 · Android 앱 출시 준비 중</div>
           <ul>
             <li><span class="ck">✓</span> 주담대·전세대출 한도 계산</li>
+            <li><span class="ck">✓</span> 주소만 넣으면 공시가격·건축물대장·실거래가 자동 조회</li>
             <li><span class="ck">✓</span> 5대 은행 평균 금리 원클릭 선택 (우대·평균·보수적)</li>
             <li><span class="ck">✓</span> 규제지역 판정 (서울 25개 구 · 경기 15곳)</li>
             <li><span class="ck">✓</span> 전화상담 질문 체크리스트</li>
