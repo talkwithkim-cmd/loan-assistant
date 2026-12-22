@@ -2538,6 +2538,8 @@
             <div class="price-link-row">
               <a class="price-link-btn" href="https://kbland.kr/" target="_blank" rel="noopener noreferrer">KB시세 검색 ↗</a>
               <a class="price-link-btn" href="https://www.realtyprice.kr/notice/town/searchPastYear.htm" target="_blank" rel="noopener noreferrer">부동산공시가격알리미 ↗</a>
+              <a class="price-link-btn" id="pcLinkBuilding" href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">건축물대장(정부24) ↗</a>
+              <a class="price-link-btn" id="pcLinkSeumteo" href="https://www.eais.go.kr/" target="_blank" rel="noopener noreferrer">세움터 ↗</a>
             </div>
           </div>
 
@@ -4847,7 +4849,7 @@ ${paperHtml}
   function pcShowNote(html, statusText) {
     const panel = document.getElementById("pcSearchPanel");
     if (panel) {
-      panel.innerHTML = `<div class="pc-search-note">🔍 <b>2026 공시가격 자동검색에서 찾지 못했어요.</b><br>${html}<br>이 자료에는 <b>아파트·연립·다세대</b>만 있어요. <b>단독·다가구·오피스텔·신축</b>은 아래 <b>KB시세 검색 ↗</b>·<b>부동산공시가격알리미 ↗</b>에서 확인해 주세요.</div>`;
+      panel.innerHTML = `<div class="pc-search-note">🔍 <b>2026 공시가격 자동검색에서 찾지 못했어요.</b><br>${html}<br>이 자료에는 <b>아파트·연립·다세대</b>만 있어요. <b>단독·다가구·오피스텔·신축</b>은 아래 <b>KB시세 검색 ↗</b>·<b>부동산공시가격알리미 ↗</b>·<b>건축물대장(정부24) ↗</b>·<b>세움터 ↗</b>에서 확인해 주세요.</div>`;
       panel.classList.remove("hidden");
     }
     pcSetStatus(statusText || "찾지 못했어요 — 아래 안내를 확인해 주세요.", "warn");
@@ -5085,6 +5087,10 @@ ${paperHtml}
   }
   function huNum(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
   function huAreaTxt(n) { return n == null ? "" : (Math.round(n * 100) / 100).toLocaleString("ko-KR") + "㎡"; }
+  function huPositive(v) { const n = huNum(v); return n != null && n > 0 ? n : null; }
+  function huNumTxt(n) { return (Math.round(n * 100) / 100).toLocaleString("ko-KR"); }
+  function huMeterTxt(n) { return huNumTxt(n) + "m"; }
+  function huPctTxt(n) { return huNumTxt(n) + "%"; }
 
   function huRenderBuilding(data, hit) {
     const title = "🏢 건축물대장 요약";
@@ -5114,9 +5120,46 @@ ${paperHtml}
       areaTxt = aMin === aMax ? huAreaTxt(aMin) : huAreaTxt(aMin) + "~" + huAreaTxt(aMax);
     }
     const facts = [["주용도", useTxt], ["세대수", hhTxt], ["전용면적", areaTxt], ["사용승인일", b.useApprovalDate || "—"]];
+    // 표제부 추가 제원 — API가 0·빈 값으로 주는 항목은 '값이 있는 것만' 원칙에 따라 숨긴다
+    const siteArea = huPositive(b.siteArea);
+    if (siteArea != null) facts.push(["대지면적", huAreaTxt(siteArea)]);
+    const totalArea = huPositive(b.totalArea);
+    if (totalArea != null) facts.push(["연면적", huAreaTxt(totalArea)]);
+    const buildingArea = huPositive(b.buildingArea);
+    if (buildingArea != null) facts.push(["건축면적", huAreaTxt(buildingArea)]);
+    const gf = huPositive(b.groundFloors), uf = huPositive(b.undergroundFloors);
+    const floorTxt = [gf != null ? "지상 " + huNumTxt(gf) + "층" : "", uf != null ? "지하 " + huNumTxt(uf) + "층" : ""].filter(Boolean).join(" · ");
+    if (floorTxt) facts.push(["층수", floorTxt]);
+    const height = huPositive(b.height);
+    if (height != null) facts.push(["높이", huMeterTxt(height)]);
+    if (b.structure) facts.push(["주구조", b.structure]);
+    if (b.roof) facts.push(["지붕", b.roof]);
+    const pk = b.parking || {};
+    const pkTotal = huPositive(pk.total);
+    if (pkTotal != null) {
+      const pkIn = (huNum(pk.autoIndoor) || 0) + (huNum(pk.mechIndoor) || 0);
+      const pkOut = (huNum(pk.autoOutdoor) || 0) + (huNum(pk.mechOutdoor) || 0);
+      const pkParts = [];
+      if (pkIn > 0) pkParts.push("옥내 " + huNumTxt(pkIn));
+      if (pkOut > 0) pkParts.push("옥외 " + huNumTxt(pkOut));
+      facts.push(["주차대수", huNumTxt(pkTotal) + "대" + (pkParts.length ? " (" + pkParts.join(" · ") + ")" : "")]);
+    }
+    const ev = b.elevators || {};
+    const evTotal = huPositive(ev.total);
+    if (evTotal != null) {
+      const evRide = huNum(ev.rideUse) || 0, evEm = huNum(ev.emergency) || 0;
+      const evParts = [];
+      if (evRide > 0) evParts.push("승용 " + huNumTxt(evRide));
+      if (evEm > 0) evParts.push("비상 " + huNumTxt(evEm));
+      facts.push(["승강기", huNumTxt(evTotal) + "대" + (evParts.length ? " (" + evParts.join(" · ") + ")" : "")]);
+    }
+    const bc = huPositive(b.coverageRatio);
+    if (bc != null) facts.push(["건폐율", huPctTxt(bc)]);
+    const vl = huPositive(b.floorAreaRatio);
+    if (vl != null) facts.push(["용적률", huPctTxt(vl)]);
     huSetPanel("huBuildingPanel", huPanelHead(title, "국토교통부 건축HUB") +
       `<div class="hu-facts">` + facts.map(f =>
-        `<span class="hu-fact"><span class="hu-fact-k">${esc(f[0])}</span><span class="hu-fact-v">${esc(f[1])}</span></span>`
+        `<span class="hu-fact" data-k="${esc(f[0])}"><span class="hu-fact-k">${esc(f[0])}</span><span class="hu-fact-v">${esc(f[1])}</span></span>`
       ).join("") + `</div>` +
       `<div class="hu-note hu-violation">⚠️ 위반건축물 <b>무료 API 확인 불가</b> · ` +
       `<a href="https://www.gov.kr/" target="_blank" rel="noopener noreferrer">정부24</a> / ` +
