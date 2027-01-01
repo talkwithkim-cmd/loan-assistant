@@ -234,21 +234,22 @@
   .basis-btn:hover { color: #ffffff; background: rgba(255,255,255,0.10); }
   .basis-btn:active { transform: scale(0.97); }
   .basis-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-  #basisBtn2026.active {
+  /* 2027.1 시행 반영이 기본(현재) 기준 → 초록 활성 / 2026년 기준은 비교용 이전 기준 → 앰버 활성 */
+  #basisBtn2027.active {
     background: linear-gradient(135deg, #2dd4bf 0%, #5eead4 100%);
     color: #062b28;
     box-shadow: 0 2px 10px rgba(45, 212, 191, 0.35);
   }
-  #basisBtn2026.active:hover { color: #062b28; background: linear-gradient(135deg, #2dd4bf 0%, #5eead4 100%); }
-  #basisBtn2027.active {
+  #basisBtn2027.active:hover { color: #062b28; background: linear-gradient(135deg, #2dd4bf 0%, #5eead4 100%); }
+  #basisBtn2026.active {
     background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
     color: #1f1300;
     box-shadow: 0 2px 12px rgba(251, 191, 36, 0.5);
   }
-  #basisBtn2027.active:hover { color: #1f1300; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
-  #basisBtn2027:not(.active) { color: #fde68a; }
-  #basisBtn2027:not(.active):hover { color: #fff7d6; background: rgba(251,191,36,0.16); }
-  .basis-control[data-mode="preview"] .basis-seg {
+  #basisBtn2026.active:hover { color: #1f1300; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+  #basisBtn2026:not(.active) { color: #fde68a; }
+  #basisBtn2026:not(.active):hover { color: #fff7d6; background: rgba(251,191,36,0.16); }
+  .basis-control[data-mode="legacy"] .basis-seg {
     border-color: rgba(251, 191, 36, 0.75);
     box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
   }
@@ -261,7 +262,7 @@
     word-break: keep-all;
     max-width: 520px;
   }
-  .basis-control[data-mode="preview"] .basis-help { color: #fde68a; }
+  .basis-control[data-mode="legacy"] .basis-help { color: #fde68a; }
   .basis-preview-badge {
     display: inline-flex;
     align-items: center;
@@ -269,9 +270,9 @@
     font-size: 11.5px;
     font-weight: 800;
     letter-spacing: -0.01em;
-    color: #fde68a;
-    background: rgba(251, 191, 36, 0.18);
-    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.18);
+    border: 1px solid rgba(45, 212, 191, 0.55);
     border-radius: 999px;
     padding: 4px 11px;
     line-height: 1.35;
@@ -283,8 +284,8 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #fbbf24;
-    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    background: #2dd4bf;
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
   }
   .basis-preview-badge[hidden] { display: none; }
   .header-actions {
@@ -2592,13 +2593,13 @@
         <input type="checkbox" id="toggle2027" class="basis-native-toggle" tabindex="-1" aria-hidden="true" aria-label="2027년 1월 시행 규제 반영">
         <div class="basis-row">
           <div class="basis-seg" role="group" aria-label="적용 규제 기준 선택">
-            <button type="button" class="basis-btn active" id="basisBtn2026" data-basis="2026" aria-pressed="true">2026년 기준</button>
-            <button type="button" class="basis-btn" id="basisBtn2027" data-basis="2027" aria-pressed="false">2027.1 시행 반영</button>
+            <button type="button" class="basis-btn" id="basisBtn2026" data-basis="2026" aria-pressed="false">2026년 기준</button>
+            <button type="button" class="basis-btn active" id="basisBtn2027" data-basis="2027" aria-pressed="true">2027.1 시행 반영</button>
           </div>
           <a class="back-link" href="./index.html">← 소개 페이지</a>
         </div>
-        <span class="basis-preview-badge" id="basisPreviewBadge" hidden>2027.1 시행 규제 반영 중</span>
-        <p class="basis-help" id="basisHelp">2026년 기준으로 계산 중 · 2027.1 시행 규제를 반영하려면 오른쪽 클릭</p>
+        <span class="basis-preview-badge" id="basisPreviewBadge">2027.1 시행 규제 반영 중</span>
+        <p class="basis-help" id="basisHelp">2027.1 시행 반영으로 계산 중 · 이전 2026년 기준과 비교하려면 왼쪽 클릭</p>
       </div>
     </div>
   </div>
@@ -3004,8 +3005,8 @@
         <span>적용 금리 <strong id="appliedRateText" class="mono">5.1% (+스트레스 0.9%p)</strong></span>
       </div>
       <div class="hero-basis" data-basis-hero>
-        <span class="hero-basis-chip" data-basis-chip>2026년 기준</span>
-        <span class="hero-basis-note" data-basis-note>2027.1 시행 규제 미반영</span>
+        <span class="hero-basis-chip" data-basis-chip>2027.1 시행 반영</span>
+        <span class="hero-basis-note" data-basis-note>2027.1 시행 규제 반영 · 스트레스 금리 2027 상반기 미발표(기존 기준)</span>
       </div>
 
       <div class="hero-metrics">
@@ -3059,7 +3060,7 @@
       </div>
     </details>
   </div>
-  <p class="footnote tab-footnote" id="basisFootnote">2027년 1월 금융위원회·은행연합회 규제 및 2026.12.21 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2026년 기준 · 2027.1 시행 규제 미반영)</p>
+  <p class="footnote tab-footnote" id="basisFootnote">2027년 1월 금융위원회·은행연합회 규제 및 2026.12.21 5대 은행 금리 기준 참고용 시뮬레이션입니다. (2027.1 시행 규제 반영 · 2027년 상반기 스트레스 금리는 미발표되어 기존 기준 적용)</p>
   <div class="limit-bar" id="mortgageLimitBar" role="status" aria-live="polite">
     <div class="limit-bar-inner">
       <div class="limit-bar-info">
@@ -3279,8 +3280,8 @@
         <span>보증기관 보증비율 <strong id="jGuaranteePct" class="mono">80%</strong></span>
       </div>
       <div class="hero-basis" data-basis-hero>
-        <span class="hero-basis-chip" data-basis-chip>2026년 기준</span>
-        <span class="hero-basis-note" data-basis-note>2027.1 시행 규제 미반영</span>
+        <span class="hero-basis-chip" data-basis-chip>2027.1 시행 반영</span>
+        <span class="hero-basis-note" data-basis-note>2027.1 시행 규제 반영 · 스트레스 금리 2027 상반기 미발표(기존 기준)</span>
       </div>
 
       <div class="hero-metrics">
@@ -3801,8 +3802,8 @@
     hOtherDep: 0,
     // Call guide checks
     callChecks: {},
-    // Global
-    year2027: false,
+    // Global (기본값: 2027.1 시행 반영)
+    year2027: true,
     rateVer: RATES.asOf
   };
 
@@ -3858,7 +3859,7 @@
 
   function resetMortgageInputs() {
     resetKeys(MORTGAGE_KEYS);
-    state.year2027 = false;   // 2026년 기준으로 되돌림
+    state.year2027 = true;   // 기본값(2027.1 시행 반영)으로 되돌림
     syncUI();
     saveState();
     recomputeAll();
@@ -3869,6 +3870,7 @@
     const wasLinked = (Number(state.hDeposit) || 0) === (Number(state.jDeposit) || 0);
     resetKeys(JEONSE_KEYS);
     if (wasLinked) state.hDeposit = state.jDeposit;
+    state.year2027 = true;   // 기본값(2027.1 시행 반영)으로 되돌림
     syncUI();
     saveState();
     recomputeAll();
@@ -3877,6 +3879,7 @@
 
   function resetGuaranteeInputs() {
     resetKeys(GUARANTEE_KEYS);
+    state.year2027 = true;   // 기본값(2027.1 시행 반영)으로 되돌림
     syncUI();
     saveState();
     recomputeAll();
@@ -3885,6 +3888,7 @@
 
   function resetPriceInputs() {
     resetKeys(PRICE_KEYS);
+    state.year2027 = true;   // 기본값(2027.1 시행 반영)으로 되돌림
     syncUI();
     saveState();
     recomputeAll();
@@ -4862,18 +4866,18 @@
     const toggle = document.getElementById("toggle2027");
     if (toggle && toggle.checked !== on) toggle.checked = on;
     const ctrl = document.getElementById("basisControl");
-    if (ctrl) ctrl.setAttribute("data-mode", on ? "preview" : "current");
+    if (ctrl) ctrl.setAttribute("data-mode", on ? "current" : "legacy");
     const b26 = document.getElementById("basisBtn2026");
     const b27 = document.getElementById("basisBtn2027");
     if (b26) { b26.classList.toggle("active", !on); b26.setAttribute("aria-pressed", on ? "false" : "true"); }
     if (b27) { b27.classList.toggle("active", on); b27.setAttribute("aria-pressed", on ? "true" : "false"); }
     const help = document.getElementById("basisHelp");
     if (help) help.textContent = on
-      ? "2027.1 시행 규제 반영 중 · 2026년 기준으로 되돌리려면 왼쪽 클릭"
-      : "2026년 기준으로 계산 중 · 2027.1 시행 규제를 반영하려면 오른쪽 클릭";
+      ? "2027.1 시행 반영으로 계산 중 · 이전 2026년 기준과 비교하려면 왼쪽 클릭"
+      : "2026년 기준으로 계산 중 · 2027.1 시행 반영으로 되돌리려면 오른쪽 클릭";
     const badge = document.getElementById("basisPreviewBadge");
     if (badge) badge.hidden = !on;
-    document.querySelectorAll("[data-basis-hero]").forEach(box => box.classList.toggle("preview", on));
+    document.querySelectorAll("[data-basis-hero]").forEach(box => box.classList.toggle("preview", !on));
     document.querySelectorAll("[data-basis-chip]").forEach(el => { el.textContent = on ? "2027.1 시행 반영" : "2026년 기준"; });
     document.querySelectorAll("[data-basis-note]").forEach(el => { el.textContent = on ? "2027.1 시행 규제 반영 · 스트레스 금리 2027 상반기 미발표(기존 기준)" : "2027.1 시행 규제 미반영"; });
     const foot = document.getElementById("basisFootnote");
